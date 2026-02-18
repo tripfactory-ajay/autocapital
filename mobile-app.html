@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Capeye Mobile</title>
+    <style>
+        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f3f4f6; margin: 0; }
+        .screen { display: none; min-height: 100vh; }
+        .screen.active { display: block; }
+        .btn { background: #2563eb; color: white; padding: 14px 24px; border-radius: 8px; border: none; font-size: 16px; width: 100%; margin: 8px 0; cursor: pointer; font-weight: 500; }
+        .btn-secondary { background: #6b7280; }
+        .btn-success { background: #059669; }
+        .card { background: white; padding: 16px; margin: 12px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        input, select, textarea { width: 100%; padding: 14px; margin: 8px 0; border: 1px solid #d1d5db; border-radius: 8px; font-size: 16px; font-family: inherit; }
+        .checkbox { display: flex; align-items: center; gap: 12px; padding: 12px; background: #f9fafb; border-radius: 8px; margin: 8px 0; }
+        .checkbox input { width: auto; margin: 0; width: 20px; height: 20px; }
+        #splash { position: fixed; inset: 0; background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .spinner { width: 40px; height: 40px; border: 4px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 1s linear infinite; margin-top: 20px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .section-title { background: #1e40af; color: white; padding: 16px; margin: -16px -16px 16px -16px; border-radius: 12px 12px 0 0; font-weight: bold; font-size: 16px; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-around; padding: 12px 0 24px 0; z-index: 100; }
+        .nav-btn { background: none; border: none; color: #6b7280; font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; padding: 4px 16px; }
+        .nav-btn.active { color: #2563eb; }
+        .header { background: #1e40af; color: white; padding: 16px; position: sticky; top: 0; z-index: 50; }
+        .vehicle-item { border-left: 4px solid #2563eb; padding: 12px; margin: 8px 0; background: white; border-radius: 0 8px 8px 0; box-shadow: 0 1px 2px rgba(0,0,0,0.05); cursor: pointer; }
+        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; background: #dbeafe; color: #1e40af; }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splash">
+        <h1 style="color: white; font-size: 36px; font-weight: bold; margin: 0;">AUTO CAPITAL</h1>
+        <p style="color: #93c5fd; margin-top: 8px; font-size: 16px;">Capeye Mobile</p>
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen">
+        <div style="padding: 60px 20px; text-align: center;">
+            <h1 style="font-size: 32px; color: #1e40af; margin-bottom: 8px; font-weight: bold;">Capeye</h1>
+            <p style="color: #6b7280; margin-bottom: 40px; font-size: 16px;">Workshop & Sales Management</p>
+            
+            <div class="card" style="text-align: left;">
+                <label style="font-size: 14px; color: #374151; font-weight: 500; display: block; margin-bottom: 4px;">Department</label>
+                <select id="dept-select" onchange="updateStaff()">
+                    <option value="">Select Department...</option>
+                    <option value="sales">Sales</option>
+                    <option value="workshop">Workshop</option>
+                    <option value="bodyshop">Bodyshop</option>
+                    <option value="valeting">Valeting</option>
+                    <option value="accounts">Accounts</option>
+                    <option value="management">Management</option>
+                </select>
+                
+                <label style="font-size: 14px; color: #374151; font-weight: 500; display: block; margin-bottom: 4px; margin-top: 12px;">Staff Name</label>
+                <select id="staff-select" disabled>
+                    <option value="">Select Staff...</option>
+                </select>
+                
+                <label style="font-size: 14px; color: #374151; font-weight: 500; display: block; margin-bottom: 4px; margin-top: 12px;">Password</label>
+                <input type="password" id="password" placeholder="Enter password" value="Cap">
+                
+                <button class="btn" onclick="login()" style="margin-top: 20px;">Sign In</button>
+                
+                <p style="text-align: center; color: #9ca3af; font-size: 12px; margin-top: 16px;">Demo password: Cap</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Screen -->
+    <div id="main-screen" class="screen" style="padding-bottom: 100px;">
+        <div class="header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h2 style="margin: 0; font-size: 20px;">Capeye</h2>
+                    <p id="dept-display" style="margin: 4px 0 0 0; font-size: 13px; opacity: 0.8;">Sales Department</p>
+                </div>
+                <button onclick="logout()" style="background: rgba(255,255,255,0.2); border: none; color: white; padding: 8px 16px; border-radius: 6px; font-size: 13px; cursor: pointer;">Logout</button>
+            </div>
+        </div>
+
+        <div style="padding: 16px;">
+            <input type="text" id="search-input" placeholder="Search Stock No or Registration..." style="margin-bottom: 16px;">
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;">
+                <button class="btn" onclick="openForm('intake')" style="margin: 0;">New Intake</button>
+                <button class="btn btn-secondary" onclick="openForm('workflow')" style="margin: 0;">Workflow</button>
+            </div>
+
+            <h3 style="margin: 0 0 12px 12px; color: #374151; font-size: 16px;">Recent Vehicles</h3>
+            <div id="vehicle-list"></div>
+        </div>
+
+        <div class="bottom-nav">
+            <button class="nav-btn active" onclick="showScreen('main-screen')">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                Home
+            </button>
+            <button class="nav-btn" onclick="document.getElementById('search-input').focus()">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                Search
+            </button>
+            <button class="nav-btn" onclick="showProfile()">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                Profile
+            </button>
+        </div>
+    </div>
+
+    <!-- Form Screen -->
+    <div id="form-screen" class="screen" style="padding-bottom: 100px;">
+        <div class="header" style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 id="form-title" style="margin: 0; font-size: 18px;">Vehicle Form</h2>
+            <button onclick="closeForm()" style="background: rgba(255,255,255,0.2); border: none; color: white; padding: 8px 16px; border-radius: 6px; cursor: pointer;">Close</button>
+        </div>
+
+        <div style="padding: 16px;" id="form-content"></div>
+
+        <div style="padding: 16px; background: white; border-top: 1px solid #e5e7eb; position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;">
+            <button class="btn btn-success" onclick="submitForm()">Submit Form</button>
+        </div>
+    </div>
+
+    <script>
+        const staffDB = {
+            sales: ['Ibrahim Ata', 'Sales Person 1', 'Sales Person 2'],
+            workshop: ['Ali', 'Morteza Rahamian', 'Marcin Kiljan', 'Sia Vajihi', 'Iman Zarien'],
+            bodyshop: ['Stash', 'Bodyshop Tech'],
+            valeting: ['Marcin', 'Valeter 1'],
+            accounts: ['Keith Hardy', 'Accountant'],
+            management: ['Ajay Kawa', 'Keith Hardy', 'Ibrahim Ata']
+        };
+
+        const deptAccess = {
+            sales: ['intake', 'ready', 'delivery'],
+            workshop: ['bodywork', 'mechanical', 'external', 'paint', 'fault'],
+            bodyshop: ['bodywork', 'paint'],
+            valeting: ['valeting'],
+            accounts: ['accounts'],
+            management: ['intake', 'bodywork', 'mechanical', 'external', 'paint', 'valeting', 'ready', 'delivery', 'accounts', 'fault']
+        };
+
+        let currentDept = null;
+        let currentUser = null;
+        let currentForm = null;
+
+        setTimeout(() => {
+            document.getElementById('splash').style.display = 'none';
+            document.getElementById('login-screen').classList.add('active');
+        }, 2000);
+
+        function updateStaff() {
+            const dept = document.getElementById('dept-select').value;
+            const staffSelect = document.getElementById('staff-select');
+            staffSelect.innerHTML = '<option value="">Select Staff...</option>';
+            
+            if (staffDB[dept]) {
+                staffDB[dept].forEach(name => {
+                    staffSelect.innerHTML += `<option value="${name}">${name}</option>`;
+                });
+                staffSelect.disabled = false;
+            } else {
+                staffSelect.disabled = true;
+            }
+        }
+
+        function login() {
+            const dept = document.getElementById('dept-select').value;
+            const staff = document.getElementById('staff-select').value;
+            const password = document.getElementById('password').value;
+
+            if (!dept || !staff) { alert('Please select department and staff name'); return; }
+            if (password !== 'Cap') { alert('Invalid password'); return; }
+
+            currentDept = dept;
+            currentUser = staff;
+            
+            document.getElementById('login-screen').classList.remove('active');
+            document.getElementById('main-screen').classList.add('active');
+            document.getElementById('dept-display').textContent = dept.charAt(0).toUpperCase() + dept.slice(1) + ' Department';
+            
+            loadVehicles();
+        }
+
+        function logout() {
+            currentDept = null;
+            currentUser = null;
+            document.getElementById('main-screen').classList.remove('active');
+            document.getElementById('form-screen').classList.remove('active');
+            document.getElementById('login-screen').classList.add('active');
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            if (id === 'main-screen') document.querySelectorAll('.nav-btn')[0].classList.add('active');
+        }
+
+        function loadVehicles() {
+            const vehicles = [
+                {stock: 'R0218', reg: 'RF66UBC', make: 'VW', model: 'Transporter', status: 'In Workshop'},
+                {stock: 'R0461', reg: 'CU21NBO', make: 'Ford', model: 'Transit Custom', status: 'Valeting'},
+                {stock: '11064', reg: 'ENQUIRY', make: 'Mercedes', model: 'Sprinter', status: 'In Stock'},
+                {stock: 'R0392', reg: 'RK20XYZ', make: 'Vauxhall', model: 'Vivaro', status: 'Bodyshop'}
+            ];
+            
+            document.getElementById('vehicle-list').innerHTML = vehicles.map(v => `
+                <div class="vehicle-item" onclick="selectVehicle('${v.stock}', '${v.reg}')">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div>
+                            <strong style="font-size: 16px; color: #111827;">${v.stock}</strong>
+                            <span style="color: #6b7280; margin-left: 8px;">${v.reg}</span>
+                            <div style="color: #6b7280; font-size: 14px; margin-top: 4px;">${v.make} ${v.model}</div>
+                        </div>
+                        <span class="status-badge">${v.status}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectVehicle(stock, reg) {
+            openForm('workflow');
+            setTimeout(() => {
+                document.getElementById('form-stock').value = stock;
+                document.getElementById('form-reg').value = reg;
+            }, 100);
+        }
+
+        function openForm(type) {
+            currentForm = type;
+            const accessible = deptAccess[currentDept] || [];
+            let html = '';
+
+            html += `
+                <div class="card">
+                    <div class="section-title">Vehicle Information</div>
+                    <input type="text" id="form-stock" placeholder="Stock Number (e.g., R0218)">
+                    <input type="text" id="form-reg" placeholder="Registration (e.g., RF66UBC)">
+                </div>
+            `;
+
+            if (type === 'intake' && accessible.includes('intake')) {
+                document.getElementById('form-title').textContent = 'New Vehicle Intake';
+                html += `
+                    <div class="card">
+                        <div class="section-title">Intake Checklist</div>
+                        <label class="checkbox"><input type="checkbox"> Keys Received</label>
+                        <label class="checkbox"><input type="checkbox"> V5C Logbook Present</label>
+                        <label class="checkbox"><input type="checkbox"> Service History</label>
+                        <label class="checkbox"><input type="checkbox"> MOT Certificate</label>
+                        <label class="checkbox"><input type="checkbox"> Spare Wheel/Tools</label>
+                        <select>
+                            <option>Stanmore Retail</option>
+                            <option>Stanmore 2</option>
+                            <option>Stanmore PDI</option>
+                            <option>With Supplier</option>
+                            <option>ACL</option>
+                        </select>
+                        <textarea rows="3" placeholder="Initial condition notes..."></textarea>
+                    </div>
+                `;
+            }
+            else if (type === 'workflow') {
+                document.getElementById('form-title').textContent = 'Workflow Update';
+                
+                if (accessible.includes('bodywork')) {
+                    html += `
+                        <div class="card">
+                            <div class="section-title">Bodywork Assessment</div>
+                            <label class="checkbox"><input type="checkbox"> Dents checked</label>
+                            <label class="checkbox"><input type="checkbox"> Scratches noted</label>
+                            <label class="checkbox"><input type="checkbox"> Rust assessment</label>
+                            <label class="checkbox"><input type="checkbox"> Panel alignment</label>
+                            <textarea rows="2" placeholder="Damage description..."></textarea>
+                        </div>
+                    `;
+                }
+                
+                if (accessible.includes('mechanical')) {
+                    html += `
+                        <div class="card">
+                            <div class="section-title">Mechanical Check</div>
+                            <label class="checkbox"><input type="checkbox"> Engine running</label>
+                            <label class="checkbox"><input type="checkbox"> Brakes tested</label>
+                            <label class="checkbox"><input type="checkbox"> Oil changed</label>
+                            <label class="checkbox"><input type="checkbox"> Fluids topped up</label>
+                            <select>
+                                <option>Running - No Issues</option>
+                                <option>Running - Minor Issues</option>
+                                <option>Needs Attention</option>
+                                <option>Non-Runner</option>
+                            </select>
+                        </div>
+                    `;
+                }
+
+                if (accessible.includes('paint')) {
+                    html += `
+                        <div class="card">
+                            <div class="section-title">Paint & Body</div>
+                            <label class="checkbox"><input type="checkbox"> Panels prepped</label>
+                            <label class="checkbox"><input type="checkbox"> Paint mixed</label>
+                            <label class="checkbox"><input type="checkbox"> Clear coat applied</label>
+                            <label class="checkbox"><input type="checkbox"> Polish complete</label>
+                        </div>
+                    `;
+                }
+
+                if (accessible.includes('valeting')) {
+                    html += `
+                        <div class="card">
+                            <div class="section-title">Valeting</div>
+                            <label class="checkbox"><input type="checkbox"> Seats shampooed</label>
+                            <label class="checkbox"><input type="checkbox"> Carpets cleaned</label>
+                            <label class="checkbox"><input type="checkbox"> Windows polished</label>
+                            <label class="checkbox"><input type="checkbox"> Dashboard dressed</label>
+                            <label class="checkbox"><input type="checkbox"> Odour treatment</label>
+                        </div>
+                    `;
+                }
+
+                if (accessible.includes('accounts')) {
+                    html += `
+                        <div class="card">
+                            <div class="section-title">Accounts</div>
+                            <input type="number" placeholder="Sale Price £">
+                            <input type="number" placeholder="Part Exchange £">
+                            <label class="checkbox"><input type="checkbox"> Payment cleared</label>
+                            <label class="checkbox"><input type="checkbox"> Invoice generated</label>
+                        </div>
+                    `;
+                }
+            }
+
+            document.getElementById('form-content').innerHTML = html;
+            showScreen('form-screen');
+        }
+
+        function closeForm() {
+            showScreen('main-screen');
+        }
+
+        function submitForm() {
+            const stock = document.getElementById('form-stock').value;
+            const reg = document.getElementById('form-reg').value;
+            
+            if (!stock) { alert('Please enter stock number'); return; }
+            
+            const data = {
+                stock: stock,
+                reg: reg,
+                department: currentDept,
+                user: currentUser,
+                form: currentForm,
+                timestamp: new Date().toLocaleString()
+            };
+            
+            let saved = JSON.parse(localStorage.getItem('capeye_forms') || '[]');
+            saved.push(data);
+            localStorage.setItem('capeye_forms', JSON.stringify(saved));
+            
+            alert('Form submitted successfully!');
+            closeForm();
+        }
+
+        function showProfile() {
+            alert(`User: ${currentUser}\\nDepartment: ${currentDept}\\nVersion: 1.0`);
+        }
+    </script>
+</body>
+</html>

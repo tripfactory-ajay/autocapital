@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capeye | Auto Capital Command Centre</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="./js/vehicle-store.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+        
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-tertiary: #1a1a25;
+            --accent-blue: #3b82f6;
+            --accent-red: #dc2626;
+            --accent-purple: #8b5cf6;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: rgba(255, 255, 255, 0.06);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        /* Subtle grid background */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        /* Ambient glow */
+        .ambient-glow {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            top: -200px;
+            right: -200px;
+        }
+        
+        .ambient-glow-2 {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(220, 38, 38, 0.05) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            bottom: -100px;
+            left: -100px;
+        }
+        
+        /* Header */
+        .header {
+            background: rgba(18, 18, 26, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 32px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+        
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 16px;
+            color: white;
+            box-shadow: 0 4px 20px rgba(220, 38, 38, 0.3);
+        }
+        
+        .brand-text h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+        
+        .brand-text span {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        /* Navigation */
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-item {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-item:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.03);
+        }
+        
+        .nav-item.active {
+            color: var(--text-primary);
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        /* Tools Dropdown */
+        .tools-dropdown {
+            position: relative;
+        }
+        
+        .tools-btn {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        
+        .tools-btn:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .tools-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            min-width: 280px;
+            padding: 8px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.2s;
+            z-index: 200;
+        }
+        
+        .tools-dropdown:hover .tools-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        .tool-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+        
+        .tool-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-primary);
+        }
+        
+        .tool-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .tool-info {
+            flex: 1;
+        }
+        
+        .tool-title {
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+        
+        .tool-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        
+        /* Main Container */
+        .main-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 32px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Welcome Section */
+        .welcome-section {
+            margin-bottom: 32px;
+        }
+        
+        .welcome-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 24px;
+        }
+        
+        .welcome-text h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+        
+        .welcome-text p {
+            color: var(--text-secondary);
+            font-size: 15px;
+        }
+        
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent-green);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        
+        /* Filters Bar */
+        .filters-bar {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+        
+        .filters-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .filters-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        
+        .filter-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .filter-input, .filter-select {
+            padding: 10px 14px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--text-primary);
+            transition: all 0.2s;
+        }
+        
+        .filter-input:focus, .filter-select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .reset-btn {
+            padding: 8px 16px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .reset-btn:hover {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-primary);
+        }
+        
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        
+        .metric-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-blue), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .metric-card:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .metric-card:hover::before {
+            opacity: 1;
+        }
+        
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+        
+        .metric-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        
+        .metric-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent-blue);
+        }
+        
+        .metric-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+        
+        .metric-change {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--accent-green);
+        }
+        
+        /* Charts Section */
+        .charts-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        
+        .chart-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .chart-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .chart-container {
+            height: 280px;
+            position: relative;
+        }
+        
+        /* Workflow Section */
+        .workflow-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .workflow-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 12px;
+        }
+        
+        .workflow-card {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        
+        .workflow-card:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .workflow-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--accent-blue);
+            border-radius: 12px 0 0 12px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        .workflow-card:hover::before {
+            opacity: 1;
+        }
+        
+        .workflow-stage-num {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        
+        .workflow-count {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        
+        .workflow-name {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+        
+        /* Table Section */
+        .table-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        
+        .data-table th {
+            background: var(--bg-tertiary);
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .data-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        .data-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        
+        .stock-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent-blue);
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: 'Space Grotesk', monospace;
+        }
+        
+        .stage-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            background: rgba(139, 92, 246, 0.1);
+            color: var(--accent-purple);
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .status-badge.green {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent-green);
+        }
+        
+        .status-badge.yellow {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--accent-orange);
+        }
+        
+        .status-badge.red {
+            background: rgba(220, 38, 38, 0.1);
+            color: var(--accent-red);
+        }
+        
+        /* Bottom Grid */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+        
+        .alerts-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+        }
+        
+        .alert-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px;
+            background: var(--bg-tertiary);
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border-left: 3px solid transparent;
+        }
+        
+        .alert-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .alert-item.warning {
+            border-left-color: var(--accent-orange);
+        }
+        
+        .alert-item.danger {
+            border-left-color: var(--accent-red);
+        }
+        
+        .alert-item.success {
+            border-left-color: var(--accent-green);
+        }
+        
+        .alert-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 14px;
+        }
+        
+        .alert-content {
+            flex: 1;
+        }
+        
+        .alert-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 13px;
+            margin-bottom: 2px;
+        }
+        
+        .alert-text {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        /* Quick Actions */
+        .actions-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+        }
+        
+        .action-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.2s;
+            margin-bottom: 8px;
+            background: var(--bg-tertiary);
+            border: 1px solid transparent;
+        }
+        
+        .action-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: var(--border);
+        }
+        
+        .action-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: white;
+        }
+        
+        .action-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 13px;
+        }
+        
+        .action-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2a2a3a;
+        }
+        
+        /* Mobile */
+        @media (max-width: 1200px) {
+            .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+            .workflow-grid { grid-template-columns: repeat(3, 1fr); }
+            .charts-section { grid-template-columns: 1fr; }
+            .bottom-grid { grid-template-columns: 1fr; }
+        }
+        
+        @media (max-width: 768px) {
+            .nav-menu { display: none; }
+            .metrics-grid { grid-template-columns: 1fr; }
+            .workflow-grid { grid-template-columns: repeat(2, 1fr); }
+            .filters-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Effects -->
+    <div class="bg-grid"></div>
+    <div class="ambient-glow"></div>
+    <div class="ambient-glow-2"></div>
+    
+    <!-- Auth Check -->
+    <script>
+        (function() {
+            const session = localStorage.getItem('capeye_session');
+            if (!session && !window.location.pathname.includes('login.html')) {
+                window.location.replace('./login.html');
+            }
+        })();
+    </script>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="brand">
+                    <div class="logo-icon">AC</div>
+                    <div class="brand-text">
+                        <h1>CAPEYE</h1>
+                        <span>Auto Capital Intelligence</span>
+                    </div>
+                </div>
+                
+                <nav class="nav-menu">
+                    <a href="./index.html" class="nav-item active">
+                        <i class="fas fa-home"></i> Dashboard
+                    </a>
+                    <a href="./operations.html" class="nav-item">
+                        <i class="fas fa-cogs"></i> Operations
+                    </a>
+                    <a href="./inventory.html" class="nav-item">
+                        <i class="fas fa-car"></i> Inventory
+                    </a>
+                    <a href="./workflow.html" class="nav-item">
+                        <i class="fas fa-tasks"></i> Workflow
+                    </a>
+                    <a href="./analytics.html" class="nav-item">
+                        <i class="fas fa-chart-bar"></i> Analytics
+                    </a>
+                </nav>
+            </div>
+            
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <div class="tools-dropdown">
+                    <button class="tools-btn">
+                        <i class="fas fa-toolbox"></i>
+                        Tools
+                        <i class="fas fa-chevron-down" style="font-size: 10px;"></i>
+                    </button>
+                    <div class="tools-menu">
+                        <a href="https://myclickdealer.co.uk" target="_blank" class="tool-item">
+                            <div class="tool-icon" style="color: #3b82f6;">
+                                <i class="fas fa-mouse-pointer"></i>
+                            </div>
+                            <div class="tool-info">
+                                <div class="tool-title">Click Dealer</div>
+                                <div class="tool-desc">DMS & Stock Management</div>
+                            </div>
+                        </a>
+                        <a href="https://autocapital.co.uk" target="_blank" class="tool-item">
+                            <div class="tool-icon" style="color: #10b981;">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <div class="tool-info">
+                                <div class="tool-title">Auto Capital</div>
+                                <div class="tool-desc">Company Website</div>
+                            </div>
+                        </a>
+                        <a href="https://www.gov.uk/get-vehicle-information-from-dvla" target="_blank" class="tool-item">
+                            <div class="tool-icon" style="color: #f59e0b;">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <div class="tool-info">
+                                <div class="tool-title">DVLA Check</div>
+                                <div class="tool-desc">Vehicle Information</div>
+                            </div>
+                        </a>
+                        <a href="https://www.hpicheck.com" target="_blank" class="tool-item">
+                            <div class="tool-icon" style="color: #ec4899;">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="tool-info">
+                                <div class="tool-title">HPI Check</div>
+                                <div class="tool-desc">Vehicle History</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                
+                <button onclick="logout()" class="nav-item" style="color: var(--accent-red);">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        
+        <!-- Welcome -->
+        <div class="welcome-section">
+            <div class="welcome-header">
+                <div class="welcome-text">
+                    <h2>Command Centre</h2>
+                    <p>Real-time visibility over stock, workflow stages, and business performance</p>
+                </div>
+                <div class="live-badge">
+                    <div class="live-dot"></div>
+                    <span>Live Data</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-bar">
+            <div class="filters-header">
+                <div class="filters-title">
+                    <i class="fas fa-filter" style="color: var(--accent-blue);"></i>
+                    Filters
+                </div>
+                <button class="reset-btn" onclick="resetFilters()">
+                    <i class="fas fa-undo mr-2"></i>Reset
+                </button>
+            </div>
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label class="filter-label">Date From</label>
+                    <input type="date" id="filter-date-from" class="filter-input" onchange="applyFilters()">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Date To</label>
+                    <input type="date" id="filter-date-to" class="filter-input" onchange="applyFilters()">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Make</label>
+                    <select id="filter-make" class="filter-select" onchange="applyFilters()">
+                        <option value="">All Makes</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Status</label>
+                    <select id="filter-status" class="filter-select" onchange="applyFilters()">
+                        <option value="">All Statuses</option>
+                        <option value="In Stock">In Stock</option>
+                        <option value="In Transit">In Transit</option>
+                        <option value="Off-site R">Off-site R</option>
+                        <option value="Subject to">Subject to</option>
+                        <option value="Sold">Sold</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Location</label>
+                    <select id="filter-location" class="filter-select" onchange="applyFilters()">
+                        <option value="">All Locations</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Registration</label>
+                    <input type="text" id="filter-reg" class="filter-input" placeholder="Search reg..." onkeyup="applyFilters()">
+                </div>
+            </div>
+        </div>
+
+        <!-- Metrics -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <div>
+                        <div class="metric-label">Total Stock Value</div>
+                        <div class="metric-value" id="totalValue">£0</div>
+                        <div class="metric-change">
+                            <i class="fas fa-arrow-up"></i> 12% vs last month
+                        </div>
+                    </div>
+                    <div class="metric-icon">
+                        <i class="fas fa-pound-sign"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="metric-card">
+                <div class="metric-header">
+                    <div>
+                        <div class="metric-label">Total Vehicles</div>
+                        <div class="metric-value" id="totalVehicles">0</div>
+                        <div class="metric-change">
+                            <i class="fas fa-arrow-up"></i> 8 new this week
+                        </div>
+                    </div>
+                    <div class="metric-icon" style="background: rgba(139, 92, 246, 0.1); color: var(--accent-purple);">
+                        <i class="fas fa-car"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="metric-card">
+                <div class="metric-header">
+                    <div>
+                        <div class="metric-label">Monthly Sales</div>
+                        <div class="metric-value" id="monthlySales">0</div>
+                        <div class="metric-change">
+                            <i class="fas fa-arrow-up"></i> 24% vs last month
+                        </div>
+                    </div>
+                    <div class="metric-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--accent-green);">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="metric-card">
+                <div class="metric-header">
+                    <div>
+                        <div class="metric-label">Potential Margin</div>
+                        <div class="metric-value" id="potentialMargin">£0</div>
+                        <div class="metric-change" style="color: var(--text-muted);">
+                            Based on current stock
+                        </div>
+                    </div>
+                    <div class="metric-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--accent-orange);">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-section">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">Sales Trend (7 Days)</div>
+                    <div style="display: flex; gap: 8px;">
+                        <span style="font-size: 12px; color: var(--text-muted);">
+                            <span style="display: inline-block; width: 8px; height: 8px; background: var(--accent-blue); border-radius: 50%; margin-right: 4px;"></span>
+                            Sales
+                        </span>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">Stock by Status</div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Workflow Pipeline -->
+        <div class="workflow-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <i class="fas fa-project-diagram" style="color: var(--accent-blue);"></i>
+                    Workflow Pipeline
+                </div>
+                <div style="display: flex; gap: 16px; font-size: 12px; color: var(--text-muted);">
+                    <span style="display: flex; align-items: center; gap: 6px;">
+                        <span style="width: 8px; height: 8px; background: var(--accent-green); border-radius: 50%;"></span>
+                        On Track
+                    </span>
+                    <span style="display: flex; align-items: center; gap: 6px;">
+                        <span style="width: 8px; height: 8px; background: var(--accent-orange); border-radius: 50%;"></span>
+                        Warning
+                    </span>
+                    <span style="display: flex; align-items: center; gap: 6px;">
+                        <span style="width: 8px; height: 8px; background: var(--accent-red); border-radius: 50%;"></span>
+                        Overdue
+                    </span>
+                </div>
+            </div>
+            <div class="workflow-grid" id="workflowPipeline">
+                <!-- Injected by JS -->
+            </div>
+        </div>
+
+        <!-- Stuck Vehicles -->
+        <div class="table-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <i class="fas fa-exclamation-circle" style="color: var(--accent-orange);"></i>
+                    Vehicles Requiring Attention
+                </div>
+                <span style="font-size: 13px; color: var(--text-muted);" id="stuckCount">0 vehicles</span>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Stock No</th>
+                            <th>Vehicle</th>
+                            <th>Registration</th>
+                            <th>Stage</th>
+                            <th>Assigned To</th>
+                            <th>Days</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stuckVehiclesTable">
+                        <!-- Injected by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Bottom Grid -->
+        <div class="bottom-grid">
+            <!-- Alerts -->
+            <div class="alerts-card">
+                <div class="section-header">
+                    <div class="section-title">
+                        <i class="fas fa-bell" style="color: var(--accent-orange);"></i>
+                        Alerts
+                    </div>
+                    <button onclick="markAllRead()" style="font-size: 12px; color: var(--text-muted); background: none; border: none; cursor: pointer;">Clear all</button>
+                </div>
+                <div id="alertsList">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="actions-card">
+                <div class="section-title" style="margin-bottom: 16px;">
+                    <i class="fas fa-bolt" style="color: var(--accent-orange);"></i>
+                    Quick Actions
+                </div>
+                <div>
+                    <a href="./import.html" class="action-item">
+                        <div class="action-icon" style="background: var(--accent-blue);">
+                            <i class="fas fa-file-import"></i>
+                        </div>
+                        <div>
+                            <div class="action-title">Import Stock</div>
+                            <div class="action-desc">Upload CSV data</div>
+                        </div>
+                    </a>
+                    
+                    <a href="./workflow.html" class="action-item">
+                        <div class="action-icon" style="background: var(--accent-green);">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div>
+                            <div class="action-title">Workflow</div>
+                            <div class="action-desc">Vehicle preparation</div>
+                        </div>
+                    </a>
+                    
+                    <a href="./inventory.html" class="action-item">
+                        <div class="action-icon" style="background: var(--accent-purple);">
+                            <i class="fas fa-warehouse"></i>
+                        </div>
+                        <div>
+                            <div class="action-title">Inventory</div>
+                            <div class="action-desc">View all vehicles</div>
+                        </div>
+                    </a>
+                    
+                    <a href="./mobile-app.html" class="action-item">
+                        <div class="action-icon" style="background: var(--accent-orange);">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <div>
+                            <div class="action-title">Mobile App</div>
+                            <div class="action-desc">Field operations</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            const session = JSON.parse(localStorage.getItem('capeye_session') || '{}');
+            
+            loadFilters();
+            loadDashboardData();
+            loadWorkflowPipeline();
+            loadStuckVehicles();
+            loadAlerts();
+            initCharts();
+        });
+
+        // Charts
+        let salesChart, statusChart;
+        
+        function initCharts() {
+            const vehicles = JSON.parse(localStorage.getItem('capeye_vehicles') || '[]');
+            
+            // Sales Chart
+            const salesCtx = document.getElementById('salesChart').getContext('2d');
+            salesChart = new Chart(salesCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Sales',
+                        data: [2, 4, 3, 5, 4, 6, 3],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#3b82f6',
+                        pointBorderColor: '#0a0a0f',
+                        pointBorderWidth: 2,
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255, 255, 255, 0.03)' },
+                            ticks: { color: '#64748b', font: { size: 11 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#64748b', font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+            
+            // Status Chart
+            const statusData = {
+                'In Stock': vehicles.filter(v => v.status === 'In Stock').length,
+                'In Transit': vehicles.filter(v => v.status === 'In Transit').length,
+                'Sold': vehicles.filter(v => v.status === 'Sold').length,
+                'Other': vehicles.filter(v => !['In Stock', 'In Transit', 'Sold'].includes(v.status)).length
+            };
+            
+            const statusCtx = document.getElementById('statusChart').getContext('2d');
+            statusChart = new Chart(statusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(statusData),
+                    datasets: [{
+                        data: Object.values(statusData),
+                        backgroundColor: ['#10b981', '#f59e0b', '#3b82f6', '#8b5cf6'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '75%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#94a3b8', font: { size: 11 }, padding: 20 }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Filters
+        function loadFilters() {
+            const vehicles = JSON.parse(localStorage.getItem('capeye_vehicles') || '[]');
+            
+            const makes = [...new Set(vehicles.map(v => v.make).filter(Boolean))].sort();
+            const makeSelect = document.getElementById('filter-make');
+            makes.forEach(make => {
+                const opt = document.createElement('option');
+                opt.value = make;
+                opt.textContent = make;
+                makeSelect.appendChild(opt);
+            });
+            
+            const locations = [...new Set(vehicles.map(v => v.location).filter(Boolean))].sort();
+            const locSelect = document.getElementById('filter-location');
+            locations.forEach(loc => {
+                const opt = document.createElement('option');
+                opt.value = loc;
+                opt.textContent = loc;
+                locSelect.appendChild(opt);
+            });
+        }
+
+        function applyFilters() {
+            loadDashboardData();
+            loadWorkflowPipeline();
+            loadStuckVehicles();
+        }
+
+        function resetFilters() {
+            document.getElementById('filter-date-from').value = '';
+            document.getElementById('filter-date-to').value = '';
+            document.getElementById('filter-make').value = '';
+            document.getElementById('filter-status').value = '';
+            document.getElementById('filter-location').value = '';
+            document.getElementById('filter-reg').value = '';
+            applyFilters();
+        }
+
+        function getFilteredVehicles() {
+            let vehicles = JSON.parse(localStorage.getItem('capeye_vehicles') || '[]');
+            
+            const dateFrom = document.getElementById('filter-date-from').value;
+            const dateTo = document.getElementById('filter-date-to').value;
+            const make = document.getElementById('filter-make').value;
+            const status = document.getElementById('filter-status').value;
+            const location = document.getElementById('filter-location').value;
+            const reg = document.getElementById('filter-reg').value.toUpperCase();
+            
+            return vehicles.filter(v => {
+                if (make && v.make !== make) return false;
+                if (status && v.status !== status) return false;
+                if (location && v.location !== location) return false;
+                if (reg && !v.registration?.toUpperCase().includes(reg)) return false;
+                if (dateFrom && v.dateInStock && new Date(v.dateInStock) < new Date(dateFrom)) return false;
+                if (dateTo && v.dateInStock && new Date(v.dateInStock) > new Date(dateTo)) return false;
+                return true;
+            });
+        }
+
+        // Dashboard Data
+        function loadDashboardData() {
+            const vehicles = getFilteredVehicles();
+            
+            const totalValue = vehicles.reduce((sum, v) => sum + (parseFloat(v.costPrice) || 0), 0);
+            const totalRetail = vehicles.reduce((sum, v) => sum + (parseFloat(v.retailPrice) || 0), 0);
+            const margin = totalRetail - totalValue;
+            
+            const soldThisMonth = vehicles.filter(v => {
+                if (!v.saleDate) return false;
+                const saleDate = new Date(v.saleDate);
+                const now = new Date();
+                return saleDate.getMonth() === now.getMonth() && saleDate.getFullYear() === now.getFullYear();
+            }).length;
+            
+            document.getElementById('totalValue').textContent = '£' + totalValue.toLocaleString('en-GB', {maximumFractionDigits: 0});
+            document.getElementById('totalVehicles').textContent = vehicles.length;
+            document.getElementById('monthlySales').textContent = soldThisMonth;
+            document.getElementById('potentialMargin').textContent = '£' + margin.toLocaleString('en-GB', {maximumFractionDigits: 0});
+        }
+
+        // Workflow Pipeline
+        function loadWorkflowPipeline() {
+            const vehicles = getFilteredVehicles();
+            const container = document.getElementById('workflowPipeline');
+            
+            const stages = [
+                { id: 1, name: 'Vehicle Intake', dept: 'Sales' },
+                { id: 2, name: 'Bodywork', dept: 'Bodyshop' },
+                { id: 3, name: 'Paint Repairs', dept: 'Bodyshop' },
+                { id: 4, name: 'Legal & Docs', dept: 'Accounts' },
+                { id: 5, name: 'Mechanical', dept: 'Workshop' },
+                { id: 6, name: 'External', dept: 'Workshop' },
+                { id: 7, name: 'Valeting', dept: 'Valeting' },
+                { id: 8, name: 'Fault Overview', dept: 'Workshop' },
+                { id: 9, name: 'Advertising', dept: 'Sales' },
+                { id: 10, name: 'Delivery', dept: 'Sales' },
+                { id: 11, name: 'Accounts', dept: 'Accounts' },
+                { id: 12, name: 'Management', dept: 'Mgmt' }
+            ];
+            
+            const stageCounts = {};
+            stages.forEach(s => stageCounts[s.id] = 0);
+            vehicles.forEach(v => {
+                const stage = v.workflowStage || 1;
+                if (stageCounts.hasOwnProperty(stage)) stageCounts[stage]++;
+            });
+            
+            container.innerHTML = stages.map(stage => {
+                const count = stageCounts[stage.id] || 0;
+                return `
+                    <div class="workflow-card" onclick="window.location.href='./workflow/stages/stage-${stage.id}-${getStageFileName(stage.id)}.html'">
+                        <div class="workflow-stage-num">Stage ${stage.id}</div>
+                        <div class="workflow-count">${count}</div>
+                        <div class="workflow-name">${stage.name}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getStageFileName(stageId) {
+            const names = { 1: 'intake', 2: 'bodywork', 3: 'paint', 4: 'legal', 5: 'mechanical', 6: 'external', 7: 'valeting', 8: 'faults', 9: 'advertising', 10: 'delivery', 11: 'accounts', 12: 'management' };
+            return names[stageId] || 'stage';
+        }
+
+        // Stuck Vehicles
+        function loadStuckVehicles() {
+            const vehicles = getFilteredVehicles();
+            const tbody = document.getElementById('stuckVehiclesTable');
+            const now = new Date();
+            
+            const stuckVehicles = vehicles.filter(v => {
+                if (!v.workflowStage || v.workflowStage >= 9) return false;
+                const stageData = JSON.parse(localStorage.getItem(`capeye_workflow_stage_${v.workflowStage}_${v.stockNo}`) || '{}');
+                if (!stageData.timestamp) return true;
+                const daysAtStage = Math.floor((now - new Date(stageData.timestamp)) / (1000 * 60 * 60 * 24));
+                return daysAtStage > 2;
+            }).map(v => {
+                const stageData = JSON.parse(localStorage.getItem(`capeye_workflow_stage_${v.workflowStage}_${v.stockNo}`) || '{}');
+                const timestamp = stageData.timestamp ? new Date(stageData.timestamp) : new Date(v.dateInStock);
+                const daysAtStage = Math.floor((now - timestamp) / (1000 * 60 * 60 * 24));
+                
+                const stages = { 1: 'Intake', 2: 'Bodywork', 3: 'Paint', 4: 'Legal', 5: 'Mechanical', 6: 'External', 7: 'Valeting', 8: 'Faults' };
+                
+                let assignedTo = 'Unassigned';
+                if (stageData.data) {
+                    assignedTo = stageData.data.inspector || stageData.data.assessor || stageData.data.mechanic || stageData.data.valeter || stageData.data.salesperson || 'Unassigned';
+                }
+                
+                return { ...v, stageName: stages[v.workflowStage] || 'Intake', daysAtStage, assignedTo, isOverdue: daysAtStage > 5 };
+            }).sort((a, b) => b.daysAtStage - a.daysAtStage).slice(0, 5);
+            
+            document.getElementById('stuckCount').textContent = `${stuckVehicles.length} vehicles requiring attention`;
+            
+            if (stuckVehicles.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 40px; color: var(--accent-green);">
+                            <i class="fas fa-check-circle" style="font-size: 24px; margin-bottom: 12px; display: block;"></i>
+                            <span style="font-size: 13px;">All vehicles on track</span>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = stuckVehicles.map(v => {
+                const statusClass = v.isOverdue ? 'red' : v.daysAtStage > 3 ? 'yellow' : 'green';
+                const statusText = v.isOverdue ? 'Overdue' : v.daysAtStage > 3 ? 'Warning' : 'On Track';
+                
+                return `
+                    <tr>
+                        <td><span class="stock-badge">${v.stockNo}</span></td>
+                        <td style="color: var(--text-primary); font-weight: 500;">${v.make} ${v.model}</td>
+                        <td>${v.registration || '-'}</td>
+                        <td><span class="stage-badge">${v.stageName}</span></td>
+                        <td>${v.assignedTo}</td>
+                        <td style="${v.daysAtStage > 5 ? 'color: var(--accent-red); font-weight: 600;' : ''}">${v.daysAtStage} days</td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td><a href="./workflow/stages/stage-${v.workflowStage || 1}-${getStageFileName(v.workflowStage || 1)}.html" style="color: var(--accent-blue); font-size: 12px; font-weight: 600; text-decoration: none;">View →</a></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Alerts
+        function loadAlerts() {
+            const vehicles = getFilteredVehicles();
+            const alerts = [];
+            const now = new Date();
+            
+            vehicles.forEach(v => {
+                if (v.dateInStock && v.status === 'In Stock') {
+                    const daysInStock = Math.floor((now - new Date(v.dateInStock)) / (1000 * 60 * 60 * 24));
+                    if (daysInStock > 90) {
+                        alerts.push({ type: 'danger', icon: 'fa-exclamation-triangle', title: 'Aging Stock', message: `${v.make} ${v.model} (${v.stockNo}) - ${daysInStock} days in stock` });
+                    }
+                }
+            });
+            
+            vehicles.forEach(v => {
+                if (v.workflowStage && v.workflowStage < 9) {
+                    const stageData = JSON.parse(localStorage.getItem(`capeye_workflow_stage_${v.workflowStage}_${v.stockNo}`) || '{}');
+                    if (stageData.timestamp) {
+                        const daysAtStage = Math.floor((now - new Date(stageData.timestamp)) / (1000 * 60 * 60 * 24));
+                        if (daysAtStage > 7) {
+                            alerts.push({ type: 'warning', icon: 'fa-clock', title: 'Stuck at Stage', message: `${v.stockNo} at Stage ${v.workflowStage} for ${daysAtStage} days` });
+                        }
+                    }
+                }
+            });
+            
+            if (alerts.length === 0) {
+                alerts.push({ type: 'success', icon: 'fa-check-circle', title: 'All Clear', message: 'No alerts at this time' });
+            }
+            
+            const container = document.getElementById('alertsList');
+            container.innerHTML = alerts.slice(0, 3).map(alert => `
+                <div class="alert-item ${alert.type}">
+                    <div class="alert-icon" style="background: ${alert.type === 'danger' ? 'rgba(220, 38, 38, 0.1)' : alert.type === 'warning' ? 'rgba(245, 158, 11, 0.1)' : 'rgba(16, 185, 129, 0.1)'}; color: ${alert.type === 'danger' ? 'var(--accent-red)' : alert.type === 'warning' ? 'var(--accent-orange)' : 'var(--accent-green)'};">
+                        <i class="fas ${alert.icon}"></i>
+                    </div>
+                    <div class="alert-content">
+                        <div class="alert-title">${alert.title}</div>
+                        <div class="alert-text">${alert.message}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function markAllRead() {
+            document.getElementById('alertsList').innerHTML = `
+                <div class="alert-item success">
+                    <div class="alert-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--accent-green);">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="alert-content">
+                        <div class="alert-title">All Clear</div>
+                        <div class="alert-text">All alerts marked as read</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function logout() {
+            localStorage.removeItem('capeye_session');
+            window.location.replace('./login.html');
+        }
+
+        // Auto refresh
+        setInterval(() => {
+            loadDashboardData();
+            loadWorkflowPipeline();
+            loadStuckVehicles();
+        }, 30000);
+    </script>
+</body>
+</html>

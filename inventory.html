@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory | Capeye Auto Capital</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Papa Parse for CSV -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    
+    <style>
+        :root {
+            --cy-bg-primary: #0a0a0f;
+            --cy-bg-secondary: #12121a;
+            --cy-bg-tertiary: #1a1a24;
+            --cy-border: rgba(255,255,255,0.06);
+            --cy-border-hover: rgba(255,255,255,0.12);
+            --cy-text-primary: #f8fafc;
+            --cy-text-secondary: #94a3b8;
+            --cy-text-muted: #64748b;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--cy-bg-primary);
+            color: var(--cy-text-primary);
+            margin: 0;
+        }
+        
+        /* Header */
+        .cy-header {
+            background: rgba(18, 18, 26, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--cy-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .cy-header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 24px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        /* Filter Bar - Top Positioned */
+        .filter-section {
+            background: var(--cy-bg-secondary);
+            border-bottom: 1px solid var(--cy-border);
+            padding: 16px 24px;
+        }
+        
+        .filter-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .filter-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+            min-width: 140px;
+        }
+        
+        .filter-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--cy-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .filter-input {
+            padding: 8px 12px;
+            background: var(--cy-bg-tertiary);
+            border: 1px solid var(--cy-border);
+            border-radius: 6px;
+            font-size: 13px;
+            color: var(--cy-text-primary);
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+            width: 100%;
+        }
+        
+        .filter-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+        
+        .filter-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 28px;
+        }
+        
+        .filter-btn {
+            padding: 8px 16px;
+            background: #3b82f6;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            height: fit-content;
+            margin-top: auto;
+        }
+        
+        .filter-btn:hover {
+            background: #2563eb;
+        }
+        
+        .filter-btn-secondary {
+            background: var(--cy-bg-tertiary);
+            border: 1px solid var(--cy-border);
+            color: var(--cy-text-secondary);
+        }
+        
+        .filter-btn-secondary:hover {
+            background: var(--cy-bg-secondary);
+            color: var(--cy-text-primary);
+        }
+        
+        .filter-badge {
+            padding: 4px 10px;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 20px;
+            font-size: 11px;
+            color: #3b82f6;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .filter-badge button {
+            background: none;
+            border: none;
+            color: #3b82f6;
+            cursor: pointer;
+            font-size: 12px;
+            padding: 0;
+        }
+        
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            gap: 24px;
+            padding: 12px 24px;
+            background: var(--cy-bg-primary);
+            border-bottom: 1px solid var(--cy-border);
+        }
+        
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .stat-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--cy-text-primary);
+        }
+        
+        .stat-label {
+            font-size: 11px;
+            color: var(--cy-text-muted);
+            text-transform: uppercase;
+        }
+        
+        /* Main Content */
+        .main-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        
+        /* Loading State */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 10, 15, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid rgba(59, 130, 246, 0.2);
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Vehicle Table */
+        .vehicle-table-container {
+            background: var(--cy-bg-secondary);
+            border: 1px solid var(--cy-border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .vehicle-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        
+        .vehicle-table th {
+            text-align: left;
+            padding: 14px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--cy-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: var(--cy-bg-tertiary);
+            border-bottom: 1px solid var(--cy-border);
+            white-space: nowrap;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .vehicle-table th:hover {
+            color: var(--cy-text-primary);
+            background: rgba(255,255,255,0.02);
+        }
+        
+        .vehicle-table th i {
+            margin-left: 4px;
+            font-size: 10px;
+        }
+        
+        .vehicle-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--cy-border);
+            vertical-align: middle;
+        }
+        
+        .vehicle-table tr:hover {
+            background: rgba(255,255,255,0.02);
+        }
+        
+        .vehicle-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        /* Cell Styles */
+        .cell-reg {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--cy-text-primary);
+        }
+        
+        .cell-vehicle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .vehicle-thumb {
+            width: 48px;
+            height: 36px;
+            background: var(--cy-bg-tertiary);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--cy-text-muted);
+            font-size: 16px;
+        }
+        
+        .vehicle-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .vehicle-name {
+            font-weight: 600;
+            color: var(--cy-text-primary);
+        }
+        
+        .vehicle-details {
+            font-size: 11px;
+            color: var(--cy-text-muted);
+        }
+        
+        .cell-price {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+        }
+        
+        .price-retail {
+            color: #10b981;
+            font-size: 14px;
+        }
+        
+        .price-cost {
+            color: var(--cy-text-muted);
+            font-size: 11px;
+            text-decoration: line-through;
+        }
+        
+        .price-margin {
+            font-size: 11px;
+            color: #3b82f6;
+            margin-top: 2px;
+        }
+        
+        .cell-stage {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .cell-days {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+        }
+        
+        .days-normal { color: #10b981; }
+        .days-warning { color: #f59e0b; }
+        .days-danger { color: #dc2626; }
+        
+        .cell-staff {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .staff-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: white;
+        }
+        
+        .cell-location {
+            color: var(--cy-text-secondary);
+            font-size: 12px;
+        }
+        
+        .cell-actions {
+            display: flex;
+            gap: 6px;
+        }
+        
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: 1px solid var(--cy-border);
+            background: var(--cy-bg-tertiary);
+            color: var(--cy-text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+        
+        .action-btn:hover {
+            background: #3b82f6;
+            border-color: #3b82f6;
+            color: white;
+        }
+        
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-top: 1px solid var(--cy-border);
+        }
+        
+        .page-info {
+            font-size: 13px;
+            color: var(--cy-text-muted);
+        }
+        
+        .page-controls {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .page-btn {
+            padding: 8px 12px;
+            background: var(--cy-bg-tertiary);
+            border: 1px solid var(--cy-border);
+            border-radius: 6px;
+            color: var(--cy-text-secondary);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .page-btn:hover:not(:disabled) {
+            background: var(--cy-bg-secondary);
+            color: var(--cy-text-primary);
+        }
+        
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .page-btn.active {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+        
+        /* Status badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .badge-instock { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .badge-intransit { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+        .badge-sold { background: rgba(100, 116, 139, 0.1); color: #64748b; }
+        .badge-stuck { background: rgba(220, 38, 38, 0.1); color: #dc2626; }
+        
+        /* Data Status Banner */
+        .data-status {
+            padding: 12px 24px;
+            background: rgba(16, 185, 129, 0.1);
+            border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .data-status.error {
+            background: rgba(220, 38, 38, 0.1);
+            border-bottom-color: rgba(220, 38, 38, 0.2);
+        }
+        
+        .data-status-text {
+            font-size: 13px;
+            color: #10b981;
+        }
+        
+        .data-status.error .data-status-text {
+            color: #dc2626;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .vehicle-table { font-size: 12px; }
+            .vehicle-table th, .vehicle-table td { padding: 10px 8px; }
+            .cell-reg { font-size: 12px; }
+            .price-retail { font-size: 12px; }
+        }
+        
+        @media (max-width: 768px) {
+            .filter-row { flex-direction: column; align-items: stretch; }
+            .filter-group { width: 100%; }
+            .vehicle-table-container { overflow-x: auto; }
+            .vehicle-table { min-width: 1000px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p style="margin-top: 16px; color: #94a3b8; font-size: 14px;">Loading inventory data...</p>
+    </div>
+
+    <!-- Header -->
+    <header class="cy-header">
+        <div class="cy-header-content">
+            <div style="display: flex; align-items: center; gap: 32px;">
+                <a href="./index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
+                    <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #dc2626, #991b1b); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: white; font-size: 16px;">AC</div>
+                    <div>
+                        <div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; color: #f8fafc;">CAPEYE</div>
+                        <div style="font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 2px;">Auto Capital Intelligence</div>
+                    </div>
+                </a>
+                
+                <nav style="display: flex; align-items: center; gap: 8px;">
+                    <a href="./index.html" style="padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #94a3b8; text-decoration: none; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-home"></i> Dashboard
+                    </a>
+                    <a href="./operations.html" style="padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #94a3b8; text-decoration: none; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-cogs"></i> Operations
+                    </a>
+                    <a href="./inventory.html" style="padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #f8fafc; background: rgba(59, 130, 246, 0.1); text-decoration: none; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-car"></i> Inventory
+                    </a>
+                    <a href="./workflow.html" style="padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #94a3b8; text-decoration: none; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-tasks"></i> Workflow
+                    </a>
+                    <a href="./analytics.html" style="padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #94a3b8; text-decoration: none; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-chart-bar"></i> Intelligence
+                    </a>
+                </nav>
+            </div>
+            
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <button onclick="refreshData()" style="padding: 8px 16px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; font-size: 13px; font-weight: 500; color: #94a3b8; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-sync-alt"></i>
+                    Refresh
+                </button>
+                
+                <button onclick="exportInventory()" style="padding: 8px 16px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; font-size: 13px; font-weight: 500; color: #94a3b8; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-download"></i>
+                    Export
+                </button>
+                
+                <button onclick="logout()" style="padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #dc2626; background: none; border: none; cursor: pointer;">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Data Status -->
+    <div id="dataStatus" class="data-status" style="display: none;">
+        <i class="fas fa-check-circle"></i>
+        <span class="data-status-text">Data loaded successfully</span>
+        <span id="recordCount" style="margin-left: auto; color: #64748b; font-size: 12px;"></span>
+    </div>
+
+    <!-- Filter Section - Top Positioned -->
+    <div class="filter-section">
+        <!-- Row 1: Primary Filters -->
+        <div class="filter-row">
+            <div class="filter-group" style="flex: 2;">
+                <label class="filter-label">Search</label>
+                <input type="text" id="searchInput" class="filter-input" placeholder="Stock No, Registration, Make, Model...">
+            </div>
+            
+            <div class="filter-group">
+                <label class="filter-label">Make</label>
+                <select id="filterMake" class="filter-input filter-select" onchange="applyFilters()">
+                    <option value="">All Makes</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label class="filter-label">Model</label>
+                <select id="filterModel" class="filter-input filter-select" onchange="applyFilters()">
+                    <option value="">All Models</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label class="filter-label">Stage</label>
+                <select id="filterStage" class="filter-input filter-select" onchange="applyFilters()">
+                    <option value="">All Stages</option>
+                    <option value="INTAKE">Intake</option>
+                    <option value="WORKSHOP">Workshop</option>
+                    <option value="PREP">Prep</option>
+                    <option value="READY">Ready</option>
+                    <option value="ADVERTISED">Advertised</option>
+                    <option value="SOLD">Sold</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label class="filter-label">Status</label>
+                <select id="filterStatus" class="filter-input filter-select" onchange="applyFilters()">
+                    <option value="">All Statuses</option>
+                    <option value="In Stock">In Stock</option>
+                    <option value="In Transit">In Transit</option>
+                    <option value="Sold">Sold</option>
+                </select>
+            </div>
+        </div>
+        
+        <!-- Row 2: Secondary Filters -->
+        <div class="filter-row">
+            <div class="filter-group">
+                <label class="filter-label">Location</label>
+                <select id="filterLocation" class="filter-input filter-select" onchange="applyFilters()">
+                    <option value="">All Locations</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label class="filter-label">Assigned To</label>
+                <select id="filterStaff" class="filter-input filter-select" onchange="applyFilters()">
+                    <option value="">All Staff</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label class="filter-label">Price From</label>
+                <input type="number" id="priceFrom" class="filter-input" placeholder="£0" onchange="applyFilters()">
+            </div>
+            
+            <div class="filter-group">
+                <label class="filter-label">Price To</label>
+                <input type="number" id="priceTo" class="filter-input" placeholder="£99999" onchange="applyFilters()">
+            </div>
+            
+            <div class="filter-group">
+                <label class="filter-label">Days in Stock</label>
+                <select id="filterDays" class="filter-input filter-select" onchange="applyFilters()">
+                    <option value="">Any</option>
+                    <option value="0-7">0-7 days</option>
+                    <option value="8-14">8-14 days</option>
+                    <option value="15-30">15-30 days</option>
+                    <option value="30+">30+ days</option>
+                </select>
+            </div>
+            
+            <div style="display: flex; gap: 8px; margin-top: auto;">
+                <button class="filter-btn" onclick="applyFilters()">
+                    <i class="fas fa-filter"></i>
+                    Apply
+                </button>
+                <button class="filter-btn filter-btn-secondary" onclick="resetFilters()">
+                    <i class="fas fa-undo"></i>
+                    Reset
+                </button>
+            </div>
+        </div>
+        
+        <!-- Active Filters -->
+        <div class="filter-row" id="activeFilters" style="margin-top: 12px; min-height: 28px;"></div>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+        <div class="stat-item">
+            <span class="stat-value" id="statTotal">0</span>
+            <span class="stat-label">Total Vehicles</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-value" id="statValue">£0</span>
+            <span class="stat-label">Total Value</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-value" id="statAvgDays">0</span>
+            <span class="stat-label">Avg Days</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-value" id="statMargin">0%</span>
+            <span class="stat-label">Avg Margin</span>
+        </div>
+        <div style="margin-left: auto; display: flex; gap: 12px;">
+            <button onclick="addNewVehicle()" style="padding: 8px 16px; background: #10b981; color: white; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">
+                <i class="fas fa-plus"></i> Add Vehicle
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="vehicle-table-container">
+            <table class="vehicle-table">
+                <thead>
+                    <tr>
+                        <th onclick="sortBy('registration')">Registration <i class="fas fa-sort"></i></th>
+                        <th onclick="sortBy('vehicle')">Vehicle Details <i class="fas fa-sort"></i></th>
+                        <th onclick="sortBy('stage')">Stage <i class="fas fa-sort"></i></th>
+                        <th onclick="sortBy('price')">Pricing <i class="fas fa-sort"></i></th>
+                        <th onclick="sortBy('days')">Days <i class="fas fa-sort"></i></th>
+                        <th onclick="sortBy('staff')">Assigned <i class="fas fa-sort"></i></th>
+                        <th onclick="sortBy('location')">Location <i class="fas fa-sort"></i></th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="vehicleTableBody">
+                    <!-- Populated by JS -->
+                </tbody>
+            </table>
+            
+            <!-- Pagination -->
+            <div class="pagination">
+                <div class="page-info">
+                    Showing <span id="showingFrom">0</span> to <span id="showingTo">0</span> of <span id="totalItems">0</span> vehicles
+                </div>
+                <div class="page-controls" id="paginationControls">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let allVehicles = [];
+        let filteredVehicles = [];
+        let currentPage = 1;
+        let itemsPerPage = 25;
+        let currentSort = { field: 'dateInStock', direction: 'desc' };
+        
+        const stages = {
+            INTAKE: { name: 'Intake', color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.1)' },
+            WORKSHOP: { name: 'Workshop', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.1)' },
+            PREP: { name: 'Prep', color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.1)' },
+            READY: { name: 'Ready', color: '#10b981', bg: 'rgba(16, 185, 129, 0.1)' },
+            ADVERTISED: { name: 'Advertised', color: '#06b6d4', bg: 'rgba(6, 182, 212, 0.1)' },
+            SOLD: { name: 'Sold', color: '#64748b', bg: 'rgba(100, 116, 139, 0.1)' }
+        };
+
+        // CSV Column Mapping for Auto Capital format
+        const columnMap = {
+            'Stock No': 'stockNo',
+            'Registration': 'registration',
+            'Make': 'make',
+            'Model': 'model',
+            'Variant': 'variant',
+            'Year': 'year',
+            'Colour': 'colour',
+            'Fuel Type': 'fuelType',
+            'Transmission': 'transmission',
+            'Mileage': 'mileage',
+            'Body': 'body',
+            'Doors': 'doors',
+            'Location': 'location',
+            'Status': 'status',
+            'Date In Stock': 'dateInStock',
+            'Reg Date': 'regDate',
+            'MOT': 'mot',
+            'Cost Price': 'costPrice',
+            'Retail Price': 'retailPrice',
+            'RFL': 'rfl',
+            'FSH': 'fsh',
+            'Keytag': 'keytag'
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCSVData();
+        });
+
+        function loadCSVData() {
+            showLoading(true);
+            
+            // Find the stock list CSV file (it has a dynamic number in the filename)
+            const stockFile = 'Auto Capital - Stock List-639068391990284525.csv';
+            
+            Papa.parse(stockFile, {
+                download: true,
+                header: true,
+                skipEmptyLines: true,
+                transformHeader: function(header) {
+                    return header.trim();
+                },
+                complete: function(results) {
+                    console.log('CSV loaded:', results.data.length, 'rows');
+                    console.log('Headers:', results.meta.fields);
+                    
+                    if (results.data && results.data.length > 0) {
+                        allVehicles = results.data.map((row, index) => {
+                            return normalizeVehicleData(row, index);
+                        }).filter(v => v.stockNo || v.registration); // Remove empty rows
+                        
+                        showLoading(false);
+                        showDataStatus(true, allVehicles.length);
+                        populateFilters();
+                        applyFilters();
+                    } else {
+                        showLoading(false);
+                        showDataStatus(false, 0, 'No data found in CSV');
+                    }
+                },
+                error: function(error) {
+                    console.error('Error loading CSV:', error);
+                    showLoading(false);
+                    showDataStatus(false, 0, 'Error loading data: ' + error.message);
+                }
+            });
+        }
+
+        function normalizeVehicleData(row, index) {
+            // Helper to get value from row regardless of column name variations
+            const getValue = (...possibleNames) => {
+                for (let name of possibleNames) {
+                    if (row[name] !== undefined && row[name] !== null && row[name] !== '') {
+                        return row[name];
+                    }
+                }
+                return '';
+            };
+
+            // Parse price - handle various formats
+            const parsePrice = (val) => {
+                if (!val) return 0;
+                const cleaned = String(val).replace(/[£,]/g, '').trim();
+                const num = parseFloat(cleaned);
+                return isNaN(num) ? 0 : num;
+            };
+
+            // Parse date
+            const parseDate = (val) => {
+                if (!val) return null;
+                const date = new Date(val);
+                return isNaN(date.getTime()) ? null : date;
+            };
+
+            // Calculate days in stock
+            const dateInStock = parseDate(getValue('Date In Stock', 'DateInStock', 'dateInStock'));
+            const daysInStock = dateInStock ? Math.floor((new Date() - dateInStock) / (1000 * 60 * 60 * 24)) : 0;
+
+            return {
+                id: index + 1,
+                stockNo: getValue('Stock No', 'StockNo', 'stockNo', 'Stock Number') || '',
+                registration: getValue('Registration', 'registration', 'Reg', 'Reg No') || '',
+                make: getValue('Make', 'make', 'Manufacturer') || '',
+                model: getValue('Model', 'model') || '',
+                variant: getValue('Variant', 'variant', 'Trim') || '',
+                year: parseInt(getValue('Year', 'year')) || 0,
+                colour: getValue('Colour', 'Color', 'colour', 'color') || '',
+                fuelType: getValue('Fuel Type', 'FuelType', 'fuel', 'Fuel') || '',
+                transmission: getValue('Transmission', 'transmission', 'Gearbox') || '',
+                mileage: parseInt(getValue('Mileage', 'mileage')) || 0,
+                body: getValue('Body', 'body', 'Body Type') || '',
+                doors: getValue('Doors', 'doors') || '',
+                location: getValue('Location', 'location', 'Site') || '',
+                status: getValue('Status', 'status') || 'In Stock',
+                dateInStock: dateInStock,
+                regDate: parseDate(getValue('Reg Date', 'RegDate', 'Registration Date')),
+                mot: getValue('MOT', 'mot', 'MOT Date') || '',
+                costPrice: parsePrice(getValue('Cost Price', 'CostPrice', 'costPrice', 'Cost')),
+                retailPrice: parsePrice(getValue('Retail Price', 'RetailPrice', 'retailPrice', 'Retail')),
+                rfl: parsePrice(getValue('RFL', 'rfl', 'Road Tax', 'Tax')),
+                fsh: getValue('FSH', 'fsh', 'Full Service History') || '',
+                keytag: getValue('Keytag', 'keytag', 'Key Tag') || '',
+                daysInStock: daysInStock,
+                // Default values for workflow
+                stage: 'INTAKE',
+                assignedTo: '',
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            };
+        }
+
+        function showLoading(show) {
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.style.display = show ? 'flex' : 'none';
+        }
+
+        function showDataStatus(success, count, errorMessage) {
+            const status = document.getElementById('dataStatus');
+            const text = status.querySelector('.data-status-text');
+            const countEl = document.getElementById('recordCount');
+            
+            status.style.display = 'flex';
+            status.className = 'data-status' + (success ? '' : ' error');
+            
+            if (success) {
+                text.textContent = `Loaded ${count} vehicles from CSV`;
+                countEl.textContent = new Date().toLocaleTimeString();
+            } else {
+                text.textContent = errorMessage || 'Error loading data';
+                countEl.textContent = '';
+            }
+        }
+
+        function populateFilters() {
+            // Get unique makes
+            const makes = [...new Set(allVehicles.map(v => v.make).filter(Boolean))].sort();
+            const makeSelect = document.getElementById('filterMake');
+            makeSelect.innerHTML = '<option value="">All Makes</option>';
+            makes.forEach(make => {
+                makeSelect.innerHTML += `<option value="${make}">${make}</option>`;
+            });
+
+            // Get unique models
+            const models = [...new Set(allVehicles.map(v => v.model).filter(Boolean))].sort();
+            const modelSelect = document.getElementById('filterModel');
+            modelSelect.innerHTML = '<option value="">All Models</option>';
+            models.forEach(model => {
+                modelSelect.innerHTML += `<option value="${model}">${model}</option>`;
+            });
+
+            // Get unique locations
+            const locations = [...new Set(allVehicles.map(v => v.location).filter(Boolean))].sort();
+            const locationSelect = document.getElementById('filterLocation');
+            locationSelect.innerHTML = '<option value="">All Locations</option>';
+            locations.forEach(loc => {
+                locationSelect.innerHTML += `<option value="${loc}">${loc}</option>`;
+            });
+
+            // Load staff from staff CSV if available, otherwise use defaults
+            loadStaffList();
+        }
+
+        function loadStaffList() {
+            const staffSelect = document.getElementById('filterStaff');
+            staffSelect.innerHTML = '<option value="">All Staff</option>';
+            
+            // Try to load from staff CSV
+            Papa.parse('Auto Capital - Staff List-639068391990284525.csv', {
+                download: true,
+                header: true,
+                complete: function(results) {
+                    if (results.data && results.data.length > 0) {
+                        const staff = results.data
+                            .map(row => row.Name || row.name || row.Staff || row.staff)
+                            .filter(Boolean)
+                            .sort();
+                        
+                        staff.forEach(name => {
+                            staffSelect.innerHTML += `<option value="${name}">${name}</option>`;
+                        });
+                    } else {
+                        // Default staff list
+                        const defaultStaff = ['Keith Hardy', 'Ibrahim Ata', 'Ali Amood', 'Morteza Rahamian', 'Marcin Kiljan'];
+                        defaultStaff.forEach(name => {
+                            staffSelect.innerHTML += `<option value="${name}">${name}</option>`;
+                        });
+                    }
+                },
+                error: function() {
+                    // Default staff list on error
+                    const defaultStaff = ['Keith Hardy', 'Ibrahim Ata', 'Ali Amood'];
+                    defaultStaff.forEach(name => {
+                        staffSelect.innerHTML += `<option value="${name}">${name}</option>`;
+                    });
+                }
+            });
+        }
+
+        function applyFilters() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const make = document.getElementById('filterMake').value;
+            const model = document.getElementById('filterModel').value;
+            const stage = document.getElementById('filterStage').value;
+            const status = document.getElementById('filterStatus').value;
+            const location = document.getElementById('filterLocation').value;
+            const staff = document.getElementById('filterStaff').value;
+            const priceFrom = parseFloat(document.getElementById('priceFrom').value) || 0;
+            const priceTo = parseFloat(document.getElementById('priceTo').value) || Infinity;
+            const daysFilter = document.getElementById('filterDays').value;
+            
+            filteredVehicles = allVehicles.filter(v => {
+                // Search filter
+                if (search && !(
+                    (v.registration && v.registration.toLowerCase().includes(search)) ||
+                    (v.stockNo && v.stockNo.toLowerCase().includes(search)) ||
+                    (v.make && v.make.toLowerCase().includes(search)) ||
+                    (v.model && v.model.toLowerCase().includes(search)) ||
+                    (v.assignedTo && v.assignedTo.toLowerCase().includes(search))
+                )) return false;
+                
+                // Other filters
+                if (make && v.make !== make) return false;
+                if (model && v.model !== model) return false;
+                if (stage && v.stage !== stage) return false;
+                if (status && v.status !== status) return false;
+                if (location && v.location !== location) return false;
+                if (staff && v.assignedTo !== staff) return false;
+                
+                // Price filter
+                const price = v.retailPrice || 0;
+                if (price < priceFrom || price > priceTo) return false;
+                
+                // Days filter
+                if (daysFilter) {
+                    const days = v.daysInStock || 0;
+                    if (daysFilter === '0-7' && days > 7) return false;
+                    if (daysFilter === '8-14' && (days < 8 || days > 14)) return false;
+                    if (daysFilter === '15-30' && (days < 15 || days > 30)) return false;
+                    if (daysFilter === '30+' && days < 30) return false;
+                }
+                
+                return true;
+            });
+            
+            // Sort
+            sortVehicles();
+            
+            // Update display
+            updateStats();
+            updateActiveFilters();
+            currentPage = 1;
+            renderTable();
+            renderPagination();
+        }
+
+        function sortVehicles() {
+            filteredVehicles.sort((a, b) => {
+                let valA, valB;
+                
+                switch(currentSort.field) {
+                    case 'registration':
+                        valA = a.registration || '';
+                        valB = b.registration || '';
+                        break;
+                    case 'vehicle':
+                        valA = `${a.make || ''} ${a.model || ''}`;
+                        valB = `${b.make || ''} ${b.model || ''}`;
+                        break;
+                    case 'stage':
+                        valA = a.stage || '';
+                        valB = b.stage || '';
+                        break;
+                    case 'price':
+                        valA = a.retailPrice || 0;
+                        valB = b.retailPrice || 0;
+                        break;
+                    case 'days':
+                        valA = a.daysInStock || 0;
+                        valB = b.daysInStock || 0;
+                        break;
+                    case 'staff':
+                        valA = a.assignedTo || '';
+                        valB = b.assignedTo || '';
+                        break;
+                    case 'location':
+                        valA = a.location || '';
+                        valB = b.location || '';
+                        break;
+                    default:
+                        valA = a.dateInStock || new Date(0);
+                        valB = b.dateInStock || new Date(0);
+                }
+                
+                if (valA < valB) return currentSort.direction === 'asc' ? -1 : 1;
+                if (valA > valB) return currentSort.direction === 'asc' ? 1 : -1;
+                return 0;
+            });
+        }
+
+        function sortBy(field) {
+            if (currentSort.field === field) {
+                currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSort.field = field;
+                currentSort.direction = 'asc';
+            }
+            applyFilters();
+        }
+
+        function updateStats() {
+            const total = filteredVehicles.length;
+            const totalValue = filteredVehicles.reduce((sum, v) => sum + (v.retailPrice || 0), 0);
+            const avgDays = total > 0 
+                ? Math.round(filteredVehicles.reduce((sum, v) => sum + (v.daysInStock || 0), 0) / total)
+                : 0;
+            
+            const totalCost = filteredVehicles.reduce((sum, v) => sum + (v.costPrice || 0), 0);
+            const margin = totalValue > 0 ? (((totalValue - totalCost) / totalValue) * 100).toFixed(1) : 0;
+            
+            animateValue('statTotal', total, '');
+            document.getElementById('statValue').textContent = '£' + totalValue.toLocaleString();
+            animateValue('statAvgDays', avgDays, '');
+            document.getElementById('statMargin').textContent = margin + '%';
+        }
+
+        function updateActiveFilters() {
+            const container = document.getElementById('activeFilters');
+            const tags = [];
+            
+            const search = document.getElementById('searchInput').value;
+            const make = document.getElementById('filterMake').value;
+            const model = document.getElementById('filterModel').value;
+            const stage = document.getElementById('filterStage').value;
+            const status = document.getElementById('filterStatus').value;
+            const location = document.getElementById('filterLocation').value;
+            const staff = document.getElementById('filterStaff').value;
+            const priceFrom = document.getElementById('priceFrom').value;
+            const priceTo = document.getElementById('priceTo').value;
+            const days = document.getElementById('filterDays').value;
+            
+            if (search) tags.push(`Search: "${search}"`);
+            if (make) tags.push(`Make: ${make}`);
+            if (model) tags.push(`Model: ${model}`);
+            if (stage) tags.push(`Stage: ${stage}`);
+            if (status) tags.push(`Status: ${status}`);
+            if (location) tags.push(`Location: ${location}`);
+            if (staff) tags.push(`Staff: ${staff}`);
+            if (priceFrom || priceTo) tags.push(`Price: £${priceFrom || 0} - £${priceTo || '∞'}`);
+            if (days) tags.push(`Days: ${days}`);
+            
+            container.innerHTML = tags.map(tag => `
+                <span class="filter-badge">
+                    ${tag}
+                    <button onclick="clearFilter('${tag.split(':')[0].toLowerCase()}')">×</button>
+                </span>
+            `).join('');
+        }
+
+        function clearFilter(type) {
+            switch(type) {
+                case 'search': document.getElementById('searchInput').value = ''; break;
+                case 'make': document.getElementById('filterMake').value = ''; break;
+                case 'model': document.getElementById('filterModel').value = ''; break;
+                case 'stage': document.getElementById('filterStage').value = ''; break;
+                case 'status': document.getElementById('filterStatus').value = ''; break;
+                case 'location': document.getElementById('filterLocation').value = ''; break;
+                case 'staff': document.getElementById('filterStaff').value = ''; break;
+                case 'price': 
+                    document.getElementById('priceFrom').value = '';
+                    document.getElementById('priceTo').value = '';
+                    break;
+                case 'days': document.getElementById('filterDays').value = ''; break;
+            }
+            applyFilters();
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('filterMake').value = '';
+            document.getElementById('filterModel').value = '';
+            document.getElementById('filterStage').value = '';
+            document.getElementById('filterStatus').value = '';
+            document.getElementById('filterLocation').value = '';
+            document.getElementById('filterStaff').value = '';
+            document.getElementById('priceFrom').value = '';
+            document.getElementById('priceTo').value = '';
+            document.getElementById('filterDays').value = '';
+            applyFilters();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('vehicleTableBody');
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const pageVehicles = filteredVehicles.slice(start, end);
+            
+            if (pageVehicles.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 40px; color: var(--cy-text-muted);">No vehicles found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = pageVehicles.map(v => {
+                const stage = stages[v.stage] || stages.INTAKE;
+                const days = v.daysInStock || 0;
+                const daysClass = days > 60 ? 'days-danger' : days > 30 ? 'days-warning' : 'days-normal';
+                const margin = v.retailPrice && v.costPrice ? (((v.retailPrice - v.costPrice) / v.retailPrice) * 100).toFixed(1) : 0;
+                
+                let statusBadge = '';
+                if (v.status === 'Sold') statusBadge = '<span class="badge badge-sold">Sold</span>';
+                else if (days > 60) statusBadge = '<span class="badge badge-stuck">Stuck</span>';
+                else if (v.location === 'With Supplier') statusBadge = '<span class="badge badge-intransit">In Transit</span>';
+                else statusBadge = '<span class="badge badge-instock">In Stock</span>';
+                
+                const staffInitial = v.assignedTo ? v.assignedTo.charAt(0).toUpperCase() : '?';
+                const staffFirstName = v.assignedTo ? v.assignedTo.split(' ')[0] : 'Unassigned';
+                
+                return `
+                    <tr onclick="viewVehicle('${v.stockNo}')" style="cursor: pointer;">
+                        <td>
+                            <div class="cell-reg">${v.registration || 'N/A'}</div>
+                            <div style="font-size: 11px; color: var(--cy-text-muted);">${v.stockNo || 'No Stock No'}</div>
+                        </td>
+                        <td>
+                            <div class="cell-vehicle">
+                                <div class="vehicle-thumb">
+                                    <i class="fas fa-car"></i>
+                                </div>
+                                <div class="vehicle-info">
+                                    <div class="vehicle-name">${v.make || 'Unknown'} ${v.model || ''}</div>
+                                    <div class="vehicle-details">${v.year || '-'} • ${v.fuelType || '-'} • ${v.mileage ? v.mileage.toLocaleString() + ' mi' : '-'}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="cell-stage" style="background: ${stage.bg}; color: ${stage.color};">
+                                <i class="fas fa-circle" style="font-size: 6px;"></i>
+                                ${stage.name}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="cell-price">
+                                <div class="price-retail">£${(v.retailPrice || 0).toLocaleString()}</div>
+                                <div class="price-cost">£${(v.costPrice || 0).toLocaleString()}</div>
+                                <div class="price-margin">${margin}% margin</div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="cell-days ${daysClass}">${days} days</div>
+                            <div style="font-size: 11px; color: var(--cy-text-muted);">in stock</div>
+                        </td>
+                        <td>
+                            <div class="cell-staff">
+                                <div class="staff-avatar">${staffInitial}</div>
+                                <span>${staffFirstName}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="cell-location">
+                                <i class="fas fa-map-marker-alt" style="margin-right: 4px;"></i>
+                                ${v.location || 'Unknown'}
+                            </div>
+                        </td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            <div class="cell-actions" onclick="event.stopPropagation()">
+                                <button class="action-btn" onclick="editVehicle('${v.stockNo}')" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="action-btn" onclick="viewVehicle('${v.stockNo}')" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            
+            // Update showing info
+            document.getElementById('showingFrom').textContent = filteredVehicles.length > 0 ? start + 1 : 0;
+            document.getElementById('showingTo').textContent = Math.min(end, filteredVehicles.length);
+            document.getElementById('totalItems').textContent = filteredVehicles.length;
+        }
+
+        function renderPagination() {
+            const totalPages = Math.ceil(filteredVehicles.length / itemsPerPage);
+            const container = document.getElementById('paginationControls');
+            
+            if (totalPages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+            
+            let html = '';
+            
+            // Previous
+            html += `<button class="page-btn" onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>
+                <i class="fas fa-chevron-left"></i>
+            </button>`;
+            
+            // Page numbers
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+                    html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+                } else if (i === currentPage - 2 || i === currentPage + 2) {
+                    html += `<span style="color: var(--cy-text-muted);">...</span>`;
+                }
+            }
+            
+            // Next
+            html += `<button class="page-btn" onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>
+                <i class="fas fa-chevron-right"></i>
+            </button>`;
+            
+            container.innerHTML = html;
+        }
+
+        function changePage(page) {
+            const totalPages = Math.ceil(filteredVehicles.length / itemsPerPage);
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            renderTable();
+            renderPagination();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function viewVehicle(stockNo) {
+            const vehicle = allVehicles.find(v => v.stockNo === stockNo);
+            if (!vehicle) return;
+            
+            const details = `
+Registration: ${vehicle.registration || 'N/A'}
+Stock No: ${vehicle.stockNo || 'N/A'}
+Make/Model: ${vehicle.make || 'Unknown'} ${vehicle.model || ''}
+Year: ${vehicle.year || '-'}
+Colour: ${vehicle.colour || '-'}
+Fuel: ${vehicle.fuelType || '-'}
+Mileage: ${vehicle.mileage ? vehicle.mileage.toLocaleString() + ' mi' : '-'}
+Stage: ${vehicle.stage}
+Price: £${(vehicle.retailPrice || 0).toLocaleString()}
+Cost: £${(vehicle.costPrice || 0).toLocaleString()}
+Location: ${vehicle.location || '-'}
+Days in Stock: ${vehicle.daysInStock || 0}
+Status: ${vehicle.status || 'In Stock'}
+            `.trim();
+            
+            alert(details);
+        }
+
+        function editVehicle(stockNo) {
+            // For now, just view - you can link to workflow later
+            viewVehicle(stockNo);
+        }
+
+        function addNewVehicle() {
+            window.location.href = './workflow/stages/stage-1-intake.html';
+        }
+
+        function refreshData() {
+            loadCSVData();
+        }
+
+        function exportInventory() {
+            const headers = ['Stock No', 'Registration', 'Make', 'Model', 'Year', 'Colour', 'Fuel Type', 'Mileage', 'Location', 'Status', 'Cost Price', 'Retail Price', 'Days in Stock'];
+            
+            const csv = [
+                headers.join(','),
+                ...filteredVehicles.map(v => [
+                    v.stockNo,
+                    v.registration,
+                    v.make,
+                    v.model,
+                    v.year,
+                    v.colour,
+                    v.fuelType,
+                    v.mileage,
+                    v.location,
+                    v.status,
+                    v.costPrice,
+                    v.retailPrice,
+                    v.daysInStock
+                ].map(field => `"${String(field || '').replace(/"/g, '""')}"`).join(','))
+            ].join('\n');
+            
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `inventory_export_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        function animateValue(id, value, prefix) {
+            const el = document.getElementById(id);
+            const current = parseInt(el.textContent.replace(/[^0-9]/g, '')) || 0;
+            if (current === value) return;
+            
+            const diff = value - current;
+            const steps = 20;
+            const increment = diff / steps;
+            let step = 0;
+            
+            const timer = setInterval(() => {
+                step++;
+                const newVal = Math.round(current + (increment * step));
+                el.textContent = prefix + newVal.toLocaleString();
+                if (step >= steps) clearInterval(timer);
+            }, 30);
+        }
+
+        function logout() {
+            localStorage.removeItem('capeye_session');
+            window.location.href = './login.html';
+        }
+
+        // Search input listener with debounce
+        document.getElementById('searchInput').addEventListener('input', debounce(applyFilters, 300));
+    </script>
+</body>
+</html>

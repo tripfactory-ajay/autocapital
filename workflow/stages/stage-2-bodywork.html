@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stage 2: Bodywork & Cosmetic | Capeye Auto Capital</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Dancing Script for signature -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Papa Parse -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    
+    <style>
+        :root {
+            --cy-bg-primary: #0a0f1c;
+            --cy-bg-secondary: #111827;
+            --cy-bg-tertiary: #1f2937;
+            --cy-border: #374151;
+            --cy-border-hover: #4b5563;
+            --cy-text-primary: #f9fafb;
+            --cy-text-secondary: #d1d5db;
+            --cy-text-muted: #9ca3af;
+            --cy-accent-orange: #f59e0b;
+            --cy-accent-orange-soft: rgba(245, 158, 11, 0.15);
+            --cy-accent-green: #10b981;
+            --cy-accent-green-soft: rgba(16, 185, 129, 0.15);
+            --cy-accent-red: #ef4444;
+            --cy-accent-purple: #8b5cf6;
+            --cy-radius-sm: 6px;
+            --cy-radius-md: 8px;
+            --cy-radius-lg: 12px;
+            --cy-radius-xl: 16px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--cy-bg-primary);
+            color: var(--cy-text-primary);
+            line-height: 1.5;
+        }
+
+        .cy-header {
+            background: rgba(17, 24, 39, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--cy-border);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .cy-header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .cy-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .cy-logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--cy-accent-orange), var(--cy-accent-purple));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            color: white;
+        }
+
+        .cy-brand-text h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--cy-text-primary);
+            line-height: 1.2;
+        }
+
+        .cy-brand-text span {
+            font-size: 11px;
+            color: var(--cy-text-muted);
+        }
+
+        .stage-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px;
+            background: var(--cy-accent-orange-soft);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 20px;
+        }
+
+        .stage-number {
+            width: 28px;
+            height: 28px;
+            background: var(--cy-accent-orange);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .stage-info {
+            font-size: 13px;
+        }
+
+        .stage-info .label {
+            color: var(--cy-text-muted);
+            font-size: 11px;
+        }
+
+        .cy-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 15, 28, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid var(--cy-border);
+            border-top-color: var(--cy-accent-orange);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .vehicle-selector {
+            background: var(--cy-bg-secondary);
+            border: 1px solid var(--cy-border);
+            border-radius: var(--cy-radius-xl);
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .selector-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 16px;
+            align-items: end;
+        }
+
+        @media (max-width: 1024px) {
+            .selector-grid { grid-template-columns: 1fr; }
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--cy-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px;
+            background: var(--cy-bg-tertiary);
+            border: 1px solid var(--cy-border);
+            border-radius: var(--cy-radius-md);
+            color: var(--cy-text-primary);
+            font-size: 14px;
+            transition: all 0.15s ease;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--cy-accent-orange);
+        }
+
+        .btn-primary {
+            padding: 12px 24px;
+            background: var(--cy-accent-orange);
+            border: none;
+            border-radius: var(--cy-radius-md);
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover { background: #d97706; }
+
+        .btn-secondary {
+            padding: 12px 24px;
+            background: var(--cy-bg-tertiary);
+            border: 1px solid var(--cy-border);
+            border-radius: var(--cy-radius-md);
+            color: var(--cy-text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--cy-border-hover);
+            color: var(--cy-text-primary);
+        }
+
+        .btn-success {
+            padding: 12px 32px;
+            background: var(--cy-accent-green);
+            border: none;
+            border-radius: var(--cy-radius-md);
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-success:hover { background: #059669; }
+
+        .vehicle-banner {
+            background: linear-gradient(135deg, var(--cy-bg-secondary) 0%, var(--cy-bg-tertiary) 100%);
+            border: 1px solid var(--cy-border);
+            border-radius: var(--cy-radius-xl);
+            padding: 24px;
+            margin-bottom: 24px;
+            display: none;
+        }
+
+        .vehicle-banner.active { display: block; }
+
+        .banner-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .banner-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .banner-item label {
+            font-size: 11px;
+            color: var(--cy-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .banner-item .value {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--cy-text-primary);
+        }
+
+        .banner-item .sub {
+            font-size: 13px;
+            color: var(--cy-text-secondary);
+            margin-top: 2px;
+        }
+
+        .form-section {
+            background: var(--cy-bg-secondary);
+            border: 1px solid var(--cy-border);
+            border-radius: var(--cy-radius-xl);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--cy-border);
+        }
+
+        .section-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--cy-accent-orange-soft);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--cy-accent-orange);
+            font-size: 18px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--cy-text-primary);
+        }
+
+        .section-subtitle {
+            font-size: 13px;
+            color: var(--cy-text-muted);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .form-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 640px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 640px) {
+            .form-grid-2 { grid-template-columns: 1fr; }
+        }
+
+        textarea.form-input {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .damage-item {
+            background: var(--cy-bg-tertiary);
+            border: 1px solid var(--cy-border);
+            border-radius: var(--cy-radius-lg);
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .damage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .damage-title {
+            font-weight: 600;
+            color: var(--cy-text-primary);
+        }
+
+        .btn-remove {
+            padding: 6px 12px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: var(--cy-radius-md);
+            color: var(--cy-accent-red);
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .btn-add {
+            padding: 12px 24px;
+            background: var(--cy-accent-orange-soft);
+            border: 1px dashed var(--cy-accent-orange);
+            border-radius: var(--cy-radius-md);
+            color: var(--cy-accent-orange);
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        @media (max-width: 1024px) {
+            .photo-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .photo-slot {
+            aspect-ratio: 4/3;
+            background: var(--cy-bg-tertiary);
+            border: 2px dashed var(--cy-border);
+            border-radius: var(--cy-radius-lg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .photo-slot:hover {
+            border-color: var(--cy-accent-orange);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .photo-slot.has-image {
+            border-style: solid;
+            border-color: var(--cy-accent-green);
+        }
+
+        .photo-slot img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-slot .remove-photo {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 24px;
+            height: 24px;
+            background: rgba(239, 68, 68, 0.9);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            z-index: 10;
+        }
+
+        .photo-slot i {
+            font-size: 24px;
+            color: var(--cy-text-muted);
+            margin-bottom: 8px;
+        }
+
+        .photo-slot span {
+            font-size: 12px;
+            color: var(--cy-text-muted);
+        }
+
+        .severity-select {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .severity-option {
+            flex: 1;
+            padding: 8px;
+            text-align: center;
+            border: 1px solid var(--cy-border);
+            border-radius: var(--cy-radius-md);
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.15s ease;
+        }
+
+        .severity-option:hover {
+            border-color: var(--cy-accent-orange);
+        }
+
+        .severity-option.selected {
+            background: var(--cy-accent-orange);
+            border-color: var(--cy-accent-orange);
+            color: white;
+        }
+
+        .cost-summary {
+            background: var(--cy-accent-orange-soft);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: var(--cy-radius-lg);
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .cost-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .cost-row.total {
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--cy-accent-orange);
+            border-top: 1px solid rgba(245, 158, 11, 0.3);
+            padding-top: 12px;
+            margin-top: 12px;
+        }
+
+        /* Signature Section - Updated */
+        .signature-wrapper {
+            max-width: 400px;
+            margin-top: 8px;
+        }
+
+        .signature-container {
+            background: white;
+            border-radius: var(--cy-radius-lg);
+            padding: 12px;
+            border: 2px solid var(--cy-border);
+            position: relative;
+        }
+
+        #signaturePad {
+            width: 100%;
+            height: 120px;
+            border: 1px solid #e5e7eb;
+            border-radius: var(--cy-radius-md);
+            cursor: crosshair;
+            background: white;
+            display: block;
+        }
+
+        .auto-signature-notice {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--cy-accent-green-soft);
+            color: var(--cy-accent-green);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            display: none;
+        }
+
+        .auto-signature-notice.show {
+            display: block;
+        }
+
+        .signature-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+            align-items: center;
+        }
+
+        .signature-meta {
+            display: flex;
+            gap: 16px;
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--cy-text-muted);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px;
+            background: var(--cy-bg-secondary);
+            border: 1px solid var(--cy-border);
+            border-radius: var(--cy-radius-xl);
+            position: sticky;
+            bottom: 24px;
+        }
+
+        .action-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .status-message {
+            padding: 16px;
+            border-radius: var(--cy-radius-lg);
+            margin-bottom: 24px;
+            display: none;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-message.success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: var(--cy-accent-green);
+            display: flex;
+        }
+
+        .status-message.error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--cy-accent-red);
+            display: flex;
+        }
+
+        .required::after {
+            content: ' *';
+            color: var(--cy-accent-red);
+        }
+
+        .date-stamp {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            background: var(--cy-accent-orange-soft);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--cy-accent-orange);
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="text-center">
+            <div class="spinner mb-4 mx-auto"></div>
+            <p style="color: var(--cy-text-muted); font-size: 14px;">Loading vehicle data...</p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="cy-header">
+        <div class="cy-header-content">
+            <a href="../workflow.html" class="cy-brand">
+                <div class="cy-logo">AC</div>
+                <div class="cy-brand-text">
+                    <h1>CAPEYE</h1>
+                    <span>Auto Capital Intelligence</span>
+                </div>
+            </a>
+            
+            <div class="stage-indicator">
+                <div class="stage-number">2</div>
+                <div class="stage-info">
+                    <div class="label">Current Stage</div>
+                    <div style="font-weight: 600;">Bodywork & Cosmetic</div>
+                </div>
+            </div>
+
+            <a href="../workflow.html" class="btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Pipeline
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="cy-container">
+        <!-- Status Message -->
+        <div id="statusMessage" class="status-message">
+            <i class="fas fa-check-circle"></i>
+            <span id="statusText"></span>
+        </div>
+
+        <!-- Vehicle Selector -->
+        <div class="vehicle-selector">
+            <div class="selector-grid">
+                <div class="form-group">
+                    <label>Select Vehicle</label>
+                    <select id="vehicleSelect" class="form-select" onchange="loadVehicleData()">
+                        <option value="">-- Search or Select Vehicle --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Or Enter Stock No</label>
+                    <input type="text" id="stockNoInput" class="form-input" placeholder="e.g., R0218">
+                </div>
+                <div class="form-group">
+                    <label>Registration</label>
+                    <input type="text" id="regInput" class="form-input" placeholder="e.g., RF66UBC">
+                </div>
+                <button onclick="searchVehicle()" class="btn-primary">
+                    <i class="fas fa-search"></i> Load Vehicle
+                </button>
+            </div>
+        </div>
+
+        <!-- Vehicle Info Banner -->
+        <div id="vehicleBanner" class="vehicle-banner">
+            <div class="banner-grid">
+                <div class="banner-item">
+                    <label>Stock Number</label>
+                    <div class="value" id="bannerStockNo">-</div>
+                    <div class="sub" id="bannerReg">-</div>
+                </div>
+                <div class="banner-item">
+                    <label>Vehicle</label>
+                    <div class="value" id="bannerVehicle">-</div>
+                    <div class="sub" id="bannerDetails">-</div>
+                </div>
+                <div class="banner-item">
+                    <label>Location</label>
+                    <div class="value" id="bannerLocation">-</div>
+                    <div class="sub" id="bannerStatus">-</div>
+                </div>
+                <div class="banner-item">
+                    <label>Stage 1 Complete</label>
+                    <div class="value" id="bannerStage1Date">-</div>
+                    <div class="sub" id="bannerIntakeBy">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bodywork Form -->
+        <form id="bodyworkForm" onsubmit="saveFormData(event)">
+            <!-- Section 1: Damage Assessment -->
+            <div class="form-section">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fas fa-car-crash"></i>
+                    </div>
+                    <div>
+                        <div class="section-title">Damage Assessment</div>
+                        <div class="section-subtitle">Record all bodywork damage and cosmetic issues</div>
+                    </div>
+                </div>
+                
+                <div id="damageList">
+                    <!-- Damage items will be added here dynamically -->
+                </div>
+                
+                <button type="button" onclick="addDamageItem()" class="btn-add">
+                    <i class="fas fa-plus"></i> Add Damage Item
+                </button>
+
+                <div class="form-group" style="margin-top: 20px;">
+                    <label>Overall Bodywork Condition Summary</label>
+                    <textarea id="bodyworkSummary" class="form-input" placeholder="Summarize overall bodywork condition, priorities, and recommendations..."></textarea>
+                </div>
+            </div>
+
+            <!-- Section 2: Repair Estimates -->
+            <div class="form-section">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <div>
+                        <div class="section-title">Repair Cost Estimates</div>
+                        <div class="section-subtitle">Labour and material costs for bodywork repairs</div>
+                    </div>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Estimated Labour Hours</label>
+                        <input type="number" id="labourHours" class="form-input" step="0.5" onchange="calculateCosts()">
+                    </div>
+                    <div class="form-group">
+                        <label>Labour Rate (£/hr)</label>
+                        <input type="number" id="labourRate" class="form-input" step="0.01" value="45.00" onchange="calculateCosts()">
+                    </div>
+                    <div class="form-group">
+                        <label>Materials Cost (£)</label>
+                        <input type="number" id="materialsCost" class="form-input" step="0.01" onchange="calculateCosts()">
+                    </div>
+                    <div class="form-group">
+                        <label>Paint & Blending (£)</label>
+                        <input type="number" id="paintCost" class="form-input" step="0.01" onchange="calculateCosts()">
+                    </div>
+                    <div class="form-group">
+                        <label>Additional Parts (£)</label>
+                        <input type="number" id="partsCost" class="form-input" step="0.01" onchange="calculateCosts()">
+                    </div>
+                    <div class="form-group">
+                        <label>VAT Amount (£)</label>
+                        <input type="number" id="vatAmount" class="form-input" step="0.01" readonly style="background: rgba(245, 158, 11, 0.1);">
+                    </div>
+                </div>
+
+                <div class="cost-summary">
+                    <div class="cost-row">
+                        <span>Labour Total:</span>
+                        <span id="labourTotal">£0.00</span>
+                    </div>
+                    <div class="cost-row">
+                        <span>Materials:</span>
+                        <span id="materialsTotal">£0.00</span>
+                    </div>
+                    <div class="cost-row">
+                        <span>Paint & Blending:</span>
+                        <span id="paintTotal">£0.00</span>
+                    </div>
+                    <div class="cost-row">
+                        <span>Parts:</span>
+                        <span id="partsTotal">£0.00</span>
+                    </div>
+                    <div class="cost-row">
+                        <span>VAT (20%):</span>
+                        <span id="vatTotal">£0.00</span>
+                    </div>
+                    <div class="cost-row total">
+                        <span>Total Repair Estimate:</span>
+                        <span id="grandTotal">£0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Photographs -->
+            <div class="form-section">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                    <div>
+                        <div class="section-title">Damage Photographs</div>
+                        <div class="section-subtitle">Before repair photos of all damage areas</div>
+                    </div>
+                </div>
+                
+                <div class="photo-grid">
+                    <div class="photo-slot" onclick="triggerPhotoUpload('damage1')">
+                        <input type="file" id="damage1" accept="image/*" style="display: none;" onchange="handlePhotoUpload(this, 'damage1')">
+                        <i class="fas fa-plus"></i>
+                        <span>Damage Area 1</span>
+                    </div>
+                    <div class="photo-slot" onclick="triggerPhotoUpload('damage2')">
+                        <input type="file" id="damage2" accept="image/*" style="display: none;" onchange="handlePhotoUpload(this, 'damage2')">
+                        <i class="fas fa-plus"></i>
+                        <span>Damage Area 2</span>
+                    </div>
+                    <div class="photo-slot" onclick="triggerPhotoUpload('damage3')">
+                        <input type="file" id="damage3" accept="image/*" style="display: none;" onchange="handlePhotoUpload(this, 'damage3')">
+                        <i class="fas fa-plus"></i>
+                        <span>Damage Area 3</span>
+                    </div>
+                    <div class="photo-slot" onclick="triggerPhotoUpload('damage4')">
+                        <input type="file" id="damage4" accept="image/*" style="display: none;" onchange="handlePhotoUpload(this, 'damage4')">
+                        <i class="fas fa-plus"></i>
+                        <span>Damage Area 4</span>
+                    </div>
+                    <div class="photo-slot" onclick="triggerPhotoUpload('overview1')">
+                        <input type="file" id="overview1" accept="image/*" style="display: none;" onchange="handlePhotoUpload(this, 'overview1')">
+                        <i class="fas fa-plus"></i>
+                        <span>Overview Front</span>
+                    </div>
+                    <div class="photo-slot" onclick="triggerPhotoUpload('overview2')">
+                        <input type="file" id="overview2" accept="image/*" style="display: none;" onchange="handlePhotoUpload(this, 'overview2')">
+                        <i class="fas fa-plus"></i>
+                        <span>Overview Rear</span>
+                    </div>
+                    <div class="photo-slot" onclick="triggerPhotoUpload('overview3')">
+                        <input type="file" id="overview3" accept="image/*" style="display: none;" onchange="handlePhotoUpload(this, 'overview3')">
+                        <i class="fas fa-plus"></i>
+                        <span>Overview Side</span>
+                    </div>
+                    <div class="photo-slot" onclick="triggerPhotoUpload('overview4')">
+                        <input type="file" id="overview4" accept="image/*" style="display: none;" onchange="handlePhotoUpload(this, 'overview4')">
+                        <i class="fas fa-plus"></i>
+                        <span>Overview Other</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4: Assignment & Sign-off -->
+            <div class="form-section">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div>
+                        <div class="section-title">Assignment & Sign-off</div>
+                        <div class="section-subtitle">Assign to next stage and confirm completion</div>
+                    </div>
+                </div>
+                
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="required">Assessed By</label>
+                        <select id="assessedBy" class="form-select" required onchange="generateAutoSignature()">
+                            <option value="">Select Staff Member</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="required">Assign to Next Stage</label>
+                        <select id="nextStage" class="form-select" required>
+                            <option value="3">Stage 3: Dent & Paint Repairs</option>
+                            <option value="5">Stage 5: Mechanical (Skip Paint)</option>
+                            <option value="7">Stage 7: Valeting (Bodywork Complete)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid" style="margin-top: 20px;">
+                    <div class="form-group">
+                        <label>Repair Approved By</label>
+                        <select id="approvedBy" class="form-select">
+                            <option value="">Select Manager</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Approval Date</label>
+                        <input type="date" id="approvalDate" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Expected Completion</label>
+                        <input type="date" id="expectedCompletion" class="form-input">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 20px;">
+                    <label>Workshop Notes</label>
+                    <textarea id="workshopNotes" class="form-input" placeholder="Notes for the paint shop or next department..."></textarea>
+                </div>
+
+                <!-- AUTO-GENERATED SIGNATURE SECTION -->
+                <div style="margin-top: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <label>Digital Signature <span style="color: var(--cy-text-muted); font-size: 12px;">(Auto-generated from name)</span></label>
+                        <div class="date-stamp" id="dateStampDisplay" style="display: none;">
+                            <i class="fas fa-clock"></i>
+                            <span id="dateStampText"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="signature-wrapper">
+                        <div class="signature-container">
+                            <div class="auto-signature-notice" id="autoSignatureNotice">
+                                <i class="fas fa-magic"></i> Auto-generated
+                            </div>
+                            <canvas id="signaturePad"></canvas>
+                        </div>
+                        <div class="signature-actions">
+                            <button type="button" onclick="clearSignature()" class="btn-secondary" style="padding: 8px 16px; font-size: 13px;">
+                                <i class="fas fa-eraser"></i> Clear & Draw Manual
+                            </button>
+                            <button type="button" onclick="regenerateSignature()" class="btn-secondary" style="padding: 8px 16px; font-size: 13px;">
+                                <i class="fas fa-redo"></i> Regenerate
+                            </button>
+                            <span style="color: var(--cy-text-muted); font-size: 13px;">
+                                <i class="fas fa-info-circle"></i> Select name to auto-generate
+                            </span>
+                        </div>
+                        <div class="signature-meta">
+                            <span><i class="fas fa-signature"></i> Script font: Dancing Script</span>
+                            <span><i class="fas fa-shield-alt"></i> Digitally valid</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <div class="action-group">
+                    <button type="button" onclick="saveDraft()" class="btn-secondary">
+                        <i class="fas fa-save"></i> Save Draft
+                    </button>
+                    <button type="button" onclick="printForm()" class="btn-secondary">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                </div>
+                <div class="action-group">
+                    <button type="submit" class="btn-success" id="submitBtn">
+                        <i class="fas fa-check-circle"></i> Complete Stage & Forward
+                    </button>
+                </div>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        // Global Variables
+        let allVehicles = [];
+        let staffList = [];
+        let currentVehicle = null;
+        let uploadedPhotos = {};
+        let signaturePad = null;
+        let signatureContext = null;
+        let damageCount = 0;
+        let isAutoSignature = false;
+        let currentSignatureName = '';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initSignaturePad();
+            loadData();
+        });
+
+        // Initialize Signature Pad
+        function initSignaturePad() {
+            const canvas = document.getElementById('signaturePad');
+            signatureContext = canvas.getContext('2d');
+            
+            canvas.width = 376;
+            canvas.height = 120;
+            
+            signatureContext.fillStyle = 'white';
+            signatureContext.fillRect(0, 0, canvas.width, canvas.height);
+            
+            let isDrawing = false;
+            let lastX = 0;
+            let lastY = 0;
+            
+            function getPos(e) {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: clientX - rect.left,
+                    y: clientY - rect.top
+                };
+            }
+            
+            function startDraw(e) {
+                isDrawing = true;
+                isAutoSignature = false;
+                document.getElementById('autoSignatureNotice').classList.remove('show');
+                const pos = getPos(e);
+                lastX = pos.x;
+                lastY = pos.y;
+                
+                signatureContext.beginPath();
+                signatureContext.arc(lastX, lastY, 1, 0, 2 * Math.PI);
+                signatureContext.fillStyle = '#000';
+                signatureContext.fill();
+            }
+            
+            function draw(e) {
+                if (!isDrawing) return;
+                e.preventDefault();
+                
+                const pos = getPos(e);
+                signatureContext.beginPath();
+                signatureContext.moveTo(lastX, lastY);
+                signatureContext.lineTo(pos.x, pos.y);
+                signatureContext.strokeStyle = '#000';
+                signatureContext.lineWidth = 2;
+                signatureContext.lineCap = 'round';
+                signatureContext.lineJoin = 'round';
+                signatureContext.stroke();
+                
+                lastX = pos.x;
+                lastY = pos.y;
+            }
+            
+            function endDraw() {
+                isDrawing = false;
+            }
+            
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', endDraw);
+            canvas.addEventListener('mouseout', endDraw);
+            
+            canvas.addEventListener('touchstart', function(e) {
+                e.preventDefault();
+                startDraw(e);
+            }, { passive: false });
+            
+            canvas.addEventListener('touchmove', function(e) {
+                e.preventDefault();
+                draw(e);
+            }, { passive: false });
+            
+            canvas.addEventListener('touchend', endDraw);
+            
+            signaturePad = canvas;
+        }
+
+        // Generate Auto Signature from Name - ITALIC SCRIPT
+        function generateAutoSignature() {
+            const select = document.getElementById('assessedBy');
+            const name = select.value;
+            
+            if (!name) return;
+            
+            currentSignatureName = name;
+            isAutoSignature = true;
+            
+            // Clear canvas
+            signatureContext.fillStyle = 'white';
+            signatureContext.fillRect(0, 0, signaturePad.width, signaturePad.height);
+            
+            // Set up italic script font
+            signatureContext.font = 'italic 700 36px "Dancing Script", cursive';
+            signatureContext.fillStyle = '#1f2937';
+            signatureContext.textBaseline = 'middle';
+            
+            // Calculate center position
+            const textWidth = signatureContext.measureText(name).width;
+            const x = (signaturePad.width - textWidth) / 2;
+            const y = signaturePad.height / 2;
+            
+            // Draw signature with slight randomization
+            let currentX = x;
+            const chars = name.split('');
+            
+            chars.forEach((char, index) => {
+                const randomY = y + (Math.random() - 0.5) * 3;
+                const randomRotation = (Math.random() - 0.5) * 0.05;
+                
+                signatureContext.save();
+                signatureContext.translate(currentX, randomY);
+                signatureContext.rotate(randomRotation);
+                signatureContext.fillText(char, 0, 0);
+                signatureContext.restore();
+                
+                currentX += signatureContext.measureText(char).width;
+            });
+            
+            // Add underline flourish
+            signatureContext.beginPath();
+            signatureContext.moveTo(x, y + 20);
+            signatureContext.quadraticCurveTo(
+                x + textWidth / 2, y + 25,
+                x + textWidth, y + 18
+            );
+            signatureContext.strokeStyle = '#1f2937';
+            signatureContext.lineWidth = 2;
+            signatureContext.stroke();
+            
+            document.getElementById('autoSignatureNotice').classList.add('show');
+        }
+
+        function regenerateSignature() {
+            if (currentSignatureName) {
+                generateAutoSignature();
+            } else {
+                showStatus('Please select a name first', 'error');
+            }
+        }
+
+        function clearSignature() {
+            if (!signatureContext || !signaturePad) return;
+            signatureContext.fillStyle = 'white';
+            signatureContext.fillRect(0, 0, signaturePad.width, signaturePad.height);
+            isAutoSignature = false;
+            currentSignatureName = '';
+            document.getElementById('autoSignatureNotice').classList.remove('show');
+        }
+
+        function isSignatureValid() {
+            if (!signatureContext || !signaturePad) return false;
+            
+            try {
+                const imageData = signatureContext.getImageData(0, 0, signaturePad.width, signaturePad.height);
+                const pixels = imageData.data;
+                
+                let nonWhitePixels = 0;
+                for (let i = 0; i < pixels.length; i += 4) {
+                    if (pixels[i] < 250 || pixels[i + 1] < 250 || pixels[i + 2] < 250) {
+                        nonWhitePixels++;
+                    }
+                }
+                
+                return nonWhitePixels > 50;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        // Damage Assessment Functions
+        function addDamageItem() {
+            damageCount++;
+            const damageList = document.getElementById('damageList');
+            
+            const damageItem = document.createElement('div');
+            damageItem.className = 'damage-item';
+            damageItem.id = `damage-${damageCount}`;
+            
+            damageItem.innerHTML = `
+                <div class="damage-header">
+                    <span class="damage-title">Damage Item #${damageCount}</span>
+                    <button type="button" onclick="removeDamageItem(${damageCount})" class="btn-remove">
+                        <i class="fas fa-trash"></i> Remove
+                    </button>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Panel/Area</label>
+                        <select id="damagePanel_${damageCount}" class="form-select">
+                            <option value="">Select Panel</option>
+                            <option value="Front Bumper">Front Bumper</option>
+                            <option value="Rear Bumper">Rear Bumper</option>
+                            <option value="Bonnet">Bonnet</option>
+                            <option value="Boot Lid">Boot Lid</option>
+                            <option value="Roof">Roof</option>
+                            <option value="Front Wing LH">Front Wing LH</option>
+                            <option value="Front Wing RH">Front Wing RH</option>
+                            <option value="Rear Wing LH">Rear Wing LH</option>
+                            <option value="Rear Wing RH">Rear Wing RH</option>
+                            <option value="Door Front LH">Door Front LH</option>
+                            <option value="Door Front RH">Door Front RH</option>
+                            <option value="Door Rear LH">Door Rear LH</option>
+                            <option value="Door Rear RH">Door Rear RH</option>
+                            <option value="Sill LH">Sill LH</option>
+                            <option value="Sill RH">Sill RH</option>
+                            <option value="Quarter Panel LH">Quarter Panel LH</option>
+                            <option value="Quarter Panel RH">Quarter Panel RH</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Damage Type</label>
+                        <select id="damageType_${damageCount}" class="form-select">
+                            <option value="">Select Type</option>
+                            <option value="Dent">Dent</option>
+                            <option value="Scratch">Scratch</option>
+                            <option value="Scuff">Scuff</option>
+                            <option value="Crack">Crack</option>
+                            <option value="Rust">Rust</option>
+                            <option value="Hole">Hole</option>
+                            <option value="Misalignment">Misalignment</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Size</label>
+                        <select id="damageSize_${damageCount}" class="form-select">
+                            <option value="">Select Size</option>
+                            <option value="Small (<5cm)">Small (<5cm)</option>
+                            <option value="Medium (5-15cm)">Medium (5-15cm)</option>
+                            <option value="Large (>15cm)">Large (>15cm)</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="margin-top: 12px;">
+                    <label>Severity</label>
+                    <div class="severity-select">
+                        <div class="severity-option" onclick="selectSeverity(${damageCount}, 'Minor')" data-severity="Minor">Minor</div>
+                        <div class="severity-option" onclick="selectSeverity(${damageCount}, 'Moderate')" data-severity="Moderate">Moderate</div>
+                        <div class="severity-option" onclick="selectSeverity(${damageCount}, 'Major')" data-severity="Major">Major</div>
+                    </div>
+                    <input type="hidden" id="damageSeverity_${damageCount}" value="">
+                </div>
+                <div class="form-group" style="margin-top: 12px;">
+                    <label>Description</label>
+                    <input type="text" id="damageDesc_${damageCount}" class="form-input" placeholder="Describe the damage...">
+                </div>
+            `;
+            
+            damageList.appendChild(damageItem);
+        }
+
+        function removeDamageItem(id) {
+            const item = document.getElementById(`damage-${id}`);
+            if (item) {
+                item.remove();
+            }
+        }
+
+        function selectSeverity(damageId, severity) {
+            const item = document.getElementById(`damage-${damageId}`);
+            const options = item.querySelectorAll('.severity-option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            
+            const selected = item.querySelector(`[data-severity="${severity}"]`);
+            if (selected) {
+                selected.classList.add('selected');
+                document.getElementById(`damageSeverity_${damageId}`).value = severity;
+            }
+        }
+
+        // Cost Calculations
+        function calculateCosts() {
+            const hours = parseFloat(document.getElementById('labourHours').value) || 0;
+            const rate = parseFloat(document.getElementById('labourRate').value) || 0;
+            const materials = parseFloat(document.getElementById('materialsCost').value) || 0;
+            const paint = parseFloat(document.getElementById('paintCost').value) || 0;
+            const parts = parseFloat(document.getElementById('partsCost').value) || 0;
+            
+            const labourTotal = hours * rate;
+            const subtotal = labourTotal + materials + paint + parts;
+            const vat = subtotal * 0.20;
+            const grandTotal = subtotal + vat;
+            
+            document.getElementById('labourTotal').textContent = formatCurrency(labourTotal);
+            document.getElementById('materialsTotal').textContent = formatCurrency(materials);
+            document.getElementById('paintTotal').textContent = formatCurrency(paint);
+            document.getElementById('partsTotal').textContent = formatCurrency(parts);
+            document.getElementById('vatTotal').textContent = formatCurrency(vat);
+            document.getElementById('vatAmount').value = vat.toFixed(2);
+            document.getElementById('grandTotal').textContent = formatCurrency(grandTotal);
+        }
+
+        // Load CSV Data
+        async function loadData() {
+            try {
+                const stockResponse = await fetch('../Auto Capital - Stock List-639068391990284525.csv');
+                const stockCsv = await stockResponse.text();
+                
+                Papa.parse(stockCsv, {
+                    header: true,
+                    skipEmptyLines: true,
+                    complete: function(results) {
+                        allVehicles = results.data.map(normalizeVehicle).filter(v => v.stockNo);
+                        populateVehicleSelect();
+                        loadStaffData();
+                    },
+                    error: function(err) {
+                        showStatus('Error loading vehicle data: ' + err.message, 'error');
+                        document.getElementById('loadingOverlay').style.display = 'none';
+                    }
+                });
+            } catch (error) {
+                showStatus('Error: ' + error.message, 'error');
+                document.getElementById('loadingOverlay').style.display = 'none';
+            }
+        }
+
+        async function loadStaffData() {
+            try {
+                const staffResponse = await fetch('../Auto Capital - Staff List-639068391990284525.csv');
+                const staffCsv = await staffResponse.text();
+                
+                Papa.parse(staffCsv, {
+                    header: true,
+                    skipEmptyLines: true,
+                    complete: function(results) {
+                        staffList = results.data.filter(s => s.Name);
+                        populateStaffSelects();
+                        
+                        const urlParams = new URLSearchParams(window.location.search);
+                        const stockNo = urlParams.get('stock');
+                        if (stockNo) {
+                            document.getElementById('stockNoInput').value = stockNo;
+                            searchVehicle();
+                        }
+                        
+                        document.getElementById('loadingOverlay').style.display = 'none';
+                    },
+                    error: function() {
+                        document.getElementById('loadingOverlay').style.display = 'none';
+                    }
+                });
+            } catch (error) {
+                document.getElementById('loadingOverlay').style.display = 'none';
+            }
+        }
+
+        function normalizeVehicle(row) {
+            const getValue = (keys) => {
+                for (let key of keys) {
+                    if (row[key] !== undefined && row[key] !== '') return row[key];
+                }
+                return '';
+            };
+
+            return {
+                stockNo: getValue(['Stock No', 'StockNo', 'Stock Number', 'StockNo.']),
+                registration: getValue(['Registration', 'Reg', 'Reg No', 'RegNo']),
+                make: getValue(['Make', 'Manufacturer', 'Brand']),
+                model: getValue(['Model', 'Model Name']),
+                variant: getValue(['Variant', 'Trim', 'Spec']),
+                year: getValue(['Year', 'Year Reg', 'Reg Year']),
+                colour: getValue(['Colour', 'Color', 'Body Colour']),
+                location: getValue(['Location', 'Vehicle Location', 'Current Location']),
+                status: getValue(['Status', 'Vehicle Status', 'Stock Status']),
+                dateInStock: getValue(['Date In Stock', 'DateInStock', 'In Stock Date']),
+                costPrice: parseFloat(getValue(['Cost Price', 'CostPrice', 'Cost'])?.toString().replace(/[£,]/g, '')) || 0,
+                retailPrice: parseFloat(getValue(['Retail Price', 'RetailPrice', 'Retail'])?.toString().replace(/[£,]/g, '')) || 0,
+                fuelType: getValue(['Fuel Type', 'Fuel', 'FuelType']),
+                transmission: getValue(['Transmission', 'Gearbox', 'Trans']),
+                mileage: getValue(['Mileage', 'Miles', 'Odometer']),
+                body: getValue(['Body', 'Body Type', 'Body Style']),
+                mot: getValue(['MOT', 'MOT Date', 'MOT Expiry'])
+            };
+        }
+
+        function populateVehicleSelect() {
+            const select = document.getElementById('vehicleSelect');
+            const eligibleVehicles = allVehicles.filter(v => {
+                const profile = JSON.parse(localStorage.getItem(`capeye_vehicle_${v.stockNo}`) || '{}');
+                return profile.currentStage === 2 || profile.stage1?.isComplete;
+            });
+            
+            eligibleVehicles.forEach(v => {
+                const option = document.createElement('option');
+                option.value = v.stockNo;
+                option.textContent = `${v.stockNo} - ${v.make} ${v.model} (${v.registration || 'No Reg'})`;
+                select.appendChild(option);
+            });
+        }
+
+        function populateStaffSelects() {
+            const assessedBy = document.getElementById('assessedBy');
+            const approvedBy = document.getElementById('approvedBy');
+            
+            const workshopStaff = staffList.filter(s => 
+                s.Department === 'Workshop' || s.Department === 'Bodyshop' || s.Department === 'Management'
+            );
+            
+            const managers = staffList.filter(s => 
+                s.Department === 'Management' || s.Role?.toLowerCase().includes('manager')
+            );
+            
+            workshopStaff.forEach(s => {
+                const option = document.createElement('option');
+                option.value = s.Name;
+                option.textContent = `${s.Name} (${s.Department})`;
+                assessedBy.appendChild(option.cloneNode(true));
+                approvedBy.appendChild(option);
+            });
+        }
+
+        function searchVehicle() {
+            const stockNo = document.getElementById('stockNoInput').value.trim().toUpperCase();
+            const reg = document.getElementById('regInput').value.trim().toUpperCase();
+            
+            currentVehicle = allVehicles.find(v => 
+                (stockNo && v.stockNo?.toUpperCase() === stockNo) ||
+                (reg && v.registration?.toUpperCase() === reg)
+            );
+            
+            if (currentVehicle) {
+                loadVehicleIntoForm(currentVehicle);
+                showStatus(`Loaded vehicle: ${currentVehicle.make} ${currentVehicle.model}`, 'success');
+            } else {
+                showStatus('Vehicle not found. Please check Stock No or Registration.', 'error');
+            }
+        }
+
+        function loadVehicleData() {
+            const stockNo = document.getElementById('vehicleSelect').value;
+            if (!stockNo) return;
+            
+            currentVehicle = allVehicles.find(v => v.stockNo === stockNo);
+            if (currentVehicle) {
+                loadVehicleIntoForm(currentVehicle);
+            }
+        }
+
+        function loadVehicleIntoForm(vehicle) {
+            document.getElementById('vehicleBanner').classList.add('active');
+            document.getElementById('bannerStockNo').textContent = vehicle.stockNo;
+            document.getElementById('bannerReg').textContent = vehicle.registration || 'No Reg';
+            document.getElementById('bannerVehicle').textContent = `${vehicle.make} ${vehicle.model}`;
+            document.getElementById('bannerDetails').textContent = `${vehicle.year} • ${vehicle.fuelType} • ${vehicle.transmission}`;
+            document.getElementById('bannerLocation').textContent = vehicle.location || 'Unknown';
+            
+            const profile = JSON.parse(localStorage.getItem(`capeye_vehicle_${vehicle.stockNo}`) || '{}');
+            if (profile.stage1) {
+                const stage1Date = new Date(profile.stage1.completedAt);
+                document.getElementById('bannerStage1Date').textContent = stage1Date.toLocaleDateString('en-GB');
+                document.getElementById('bannerIntakeBy').textContent = `By: ${profile.stage1.inspectedBy || 'Unknown'}`;
+            }
+            
+            const savedData = localStorage.getItem(`capeye_stage2_${vehicle.stockNo}`);
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                populateFormFields(data);
+                showStatus('Previous draft data loaded', 'success');
+            }
+        }
+
+        function populateFormFields(data) {
+            if (data.damageItems && data.damageItems.length > 0) {
+                data.damageItems.forEach((damage, index) => {
+                    addDamageItem();
+                    const count = index + 1;
+                    document.getElementById(`damagePanel_${count}`).value = damage.panel || '';
+                    document.getElementById(`damageType_${count}`).value = damage.type || '';
+                    document.getElementById(`damageSize_${count}`).value = damage.size || '';
+                    document.getElementById(`damageDesc_${count}`).value = damage.description || '';
+                    if (damage.severity) {
+                        selectSeverity(count, damage.severity);
+                    }
+                });
+            }
+            
+            const fields = ['bodyworkSummary', 'labourHours', 'labourRate', 'materialsCost', 'paintCost', 'partsCost', 
+                          'assessedBy', 'nextStage', 'approvedBy', 'approvalDate', 'expectedCompletion', 'workshopNotes'];
+            fields.forEach(field => {
+                const el = document.getElementById(field);
+                if (el && data[field]) el.value = data[field];
+            });
+            
+            calculateCosts();
+            
+            if (data.photos) {
+                uploadedPhotos = data.photos;
+                Object.keys(data.photos).forEach(photoId => {
+                    const slot = document.querySelector(`[onclick="triggerPhotoUpload('${photoId}')"]`);
+                    if (slot && data.photos[photoId]) {
+                        slot.classList.add('has-image');
+                        slot.innerHTML = `
+                            <img src="${data.photos[photoId]}" alt="Photo">
+                            <button type="button" class="remove-photo" onclick="event.stopPropagation(); removePhoto('${photoId}')">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        `;
+                    }
+                });
+            }
+            
+            if (data.signature && signatureContext) {
+                const img = new Image();
+                img.onload = function() {
+                    signatureContext.drawImage(img, 0, 0);
+                    if (data.isAutoSignature) {
+                        document.getElementById('autoSignatureNotice').classList.add('show');
+                        isAutoSignature = true;
+                        currentSignatureName = data.assessedBy || '';
+                    }
+                };
+                img.src = data.signature;
+            }
+        }
+
+        function collectDamageItems() {
+            const items = [];
+            for (let i = 1; i <= damageCount; i++) {
+                const panel = document.getElementById(`damagePanel_${i}`);
+                if (panel) {
+                    items.push({
+                        panel: panel.value,
+                        type: document.getElementById(`damageType_${i}`)?.value,
+                        size: document.getElementById(`damageSize_${i}`)?.value,
+                        severity: document.getElementById(`damageSeverity_${i}`)?.value,
+                        description: document.getElementById(`damageDesc_${i}`)?.value
+                    });
+                }
+            }
+            return items;
+        }
+
+        // Photo Upload Functions
+        function triggerPhotoUpload(inputId) {
+            document.getElementById(inputId).click();
+        }
+
+        function handlePhotoUpload(input, slotId) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const photoId = input.id;
+                    uploadedPhotos[photoId] = e.target.result;
+                    
+                    const slot = input.parentElement;
+                    slot.classList.add('has-image');
+                    slot.innerHTML = `
+                        <img src="${e.target.result}" alt="Photo">
+                        <button type="button" class="remove-photo" onclick="event.stopPropagation(); removePhoto('${photoId}')">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <input type="file" id="${photoId}" accept="image/*" style="display: none;" onchange="handlePhotoUpload(this, '${slotId}')">
+                    `;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function removePhoto(photoId) {
+            delete uploadedPhotos[photoId];
+            const slot = document.querySelector(`[onclick="triggerPhotoUpload('${photoId}')"]`);
+            if (slot) {
+                slot.classList.remove('has-image');
+                const labels = {
+                    'damage1': 'Damage Area 1', 'damage2': 'Damage Area 2',
+                    'damage3': 'Damage Area 3', 'damage4': 'Damage Area 4',
+                    'overview1': 'Overview Front', 'overview2': 'Overview Rear',
+                    'overview3': 'Overview Side', 'overview4': 'Overview Other'
+                };
+                slot.innerHTML = `
+                    <i class="fas fa-plus"></i>
+                    <span>${labels[photoId]}</span>
+                    <input type="file" id="${photoId}" accept="image/*" style="display: none;" onchange="handlePhotoUpload(this, '${photoId}')">
+                `;
+            }
+        }
+
+        function saveDraft() {
+            if (!currentVehicle) {
+                showStatus('Please select a vehicle first', 'error');
+                return;
+            }
+            
+            const formData = collectFormData();
+            formData.lastSaved = new Date().toISOString();
+            formData.isDraft = true;
+            
+            localStorage.setItem(`capeye_stage2_${currentVehicle.stockNo}`, JSON.stringify(formData));
+            showStatus('Draft saved successfully', 'success');
+        }
+
+        function collectFormData() {
+            return {
+                stockNo: currentVehicle?.stockNo,
+                damageItems: collectDamageItems(),
+                bodyworkSummary: document.getElementById('bodyworkSummary').value,
+                labourHours: document.getElementById('labourHours').value,
+                labourRate: document.getElementById('labourRate').value,
+                materialsCost: document.getElementById('materialsCost').value,
+                paintCost: document.getElementById('paintCost').value,
+                partsCost: document.getElementById('partsCost').value,
+                vatAmount: document.getElementById('vatAmount').value,
+                assessedBy: document.getElementById('assessedBy').value,
+                nextStage: document.getElementById('nextStage').value,
+                approvedBy: document.getElementById('approvedBy').value,
+                approvalDate: document.getElementById('approvalDate').value,
+                expectedCompletion: document.getElementById('expectedCompletion').value,
+                workshopNotes: document.getElementById('workshopNotes').value,
+                photos: uploadedPhotos,
+                signature: isSignatureValid() ? signaturePad.toDataURL() : null,
+                isAutoSignature: isAutoSignature
+            };
+        }
+
+        function saveFormData(event) {
+            event.preventDefault();
+            
+            if (!currentVehicle) {
+                showStatus('Please select a vehicle first', 'error');
+                return;
+            }
+            
+            if (!isSignatureValid()) {
+                showStatus('Please provide a signature (select assessor name to auto-generate)', 'error');
+                document.querySelector('.signature-container').style.borderColor = 'var(--cy-accent-red)';
+                setTimeout(() => {
+                    document.querySelector('.signature-container').style.borderColor = 'var(--cy-border)';
+                }, 3000);
+                return;
+            }
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            submitBtn.disabled = true;
+            
+            const submissionDateTime = new Date();
+            const formattedDateTime = submissionDateTime.toLocaleString('en-GB', {
+                day: '2-digit', month: 'short', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+            
+            const formData = collectFormData();
+            formData.completedAt = submissionDateTime.toISOString();
+            formData.formattedCompletedAt = formattedDateTime;
+            formData.isComplete = true;
+            formData.stage = 2;
+            formData.stageName = 'Bodywork & Cosmetic';
+            
+            document.getElementById('dateStampText').textContent = formattedDateTime;
+            document.getElementById('dateStampDisplay').style.display = 'inline-flex';
+            
+            const vehicleProfile = JSON.parse(localStorage.getItem(`capeye_vehicle_${currentVehicle.stockNo}`) || '{}');
+            vehicleProfile.stage2 = formData;
+            vehicleProfile.currentStage = parseInt(formData.nextStage);
+            vehicleProfile.lastUpdated = submissionDateTime.toISOString();
+            vehicleProfile.stageHistory = vehicleProfile.stageHistory || [];
+            vehicleProfile.stageHistory.push({
+                stage: 2,
+                stageName: 'Bodywork & Cosmetic',
+                completedAt: submissionDateTime.toISOString(),
+                completedBy: formData.assessedBy,
+                nextStage: parseInt(formData.nextStage),
+                repairCost: parseFloat(document.getElementById('grandTotal').textContent.replace(/[£,]/g, '')) || 0
+            });
+            
+            localStorage.setItem(`capeye_vehicle_${currentVehicle.stockNo}`, JSON.stringify(vehicleProfile));
+            localStorage.removeItem(`capeye_stage2_${currentVehicle.stockNo}`);
+            
+            const vehicleIndex = allVehicles.findIndex(v => v.stockNo === currentVehicle.stockNo);
+            if (vehicleIndex >= 0) {
+                allVehicles[vehicleIndex].workflowStage = parseInt(formData.nextStage);
+                allVehicles[vehicleIndex].currentStage = parseInt(formData.nextStage);
+                allVehicles[vehicleIndex].lastUpdated = submissionDateTime.toISOString();
+                allVehicles[vehicleIndex].bodyworkCost = parseFloat(document.getElementById('grandTotal').textContent.replace(/[£,]/g, '')) || 0;
+                localStorage.setItem('capeye_all_vehicles', JSON.stringify(allVehicles));
+            }
+            
+            localStorage.setItem('capeye_workflow_update', JSON.stringify({
+                stockNo: currentVehicle.stockNo,
+                fromStage: 2,
+                toStage: parseInt(formData.nextStage),
+                timestamp: submissionDateTime.toISOString(),
+                action: 'stage_complete',
+                repairCost: parseFloat(document.getElementById('grandTotal').textContent.replace(/[£,]/g, '')) || 0
+            }));
+            
+            showStatus(`Stage 2 completed at ${formattedDateTime}! Vehicle forwarded to Stage ${formData.nextStage}.`, 'success');
+            
+            setTimeout(() => {
+                window.location.href = '../workflow.html';
+            }, 2500);
+        }
+
+        function printForm() {
+            window.print();
+        }
+
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('statusMessage');
+            const textEl = document.getElementById('statusText');
+            
+            statusEl.className = `status-message ${type}`;
+            textEl.textContent = message;
+            
+            setTimeout(() => {
+                statusEl.className = 'status-message';
+            }, 5000);
+        }
+
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('en-GB', { 
+                style: 'currency', 
+                currency: 'GBP',
+                minimumFractionDigits: 2
+            }).format(value || 0);
+        }
+    </script>
+</body>
+</html>
